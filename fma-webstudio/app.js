@@ -128,17 +128,11 @@
     }});
   });
 
-  /* odd spaces: measure the empty space, then the cabinets fill it */
+  /* odd spaces: the empty room, then the cabinets fill it */
   $$('.ks__o').forEach(card => {
-    const g = $('.dm', card), c = $('.ks__c', card);
-    gsap.set($$('line', g), { drawSVG: '50% 50%' });
-    gsap.set($('.lb', g), { opacity: 0, scale: .6, transformOrigin: '50% 50%' });
-    const tl = gsap.timeline({ paused: true })
-      .to($$('.tk', g), { drawSVG: '0% 100%', duration: .3 })
-      .to($('.ln', g), { drawSVG: '0% 100%', duration: .9, ease: 'power2.inOut' }, .1)
-      .to($('.lb', g), { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, .85)
-      .to(c, { opacity: 1, duration: .8, ease: 'power1.inOut' }, 1.5);
-    new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { tl.play(); ob.disconnect(); } }), { threshold: .55 }).observe(card);
+    const c = $('.ks__c', card);
+    const tw = gsap.to(c, { opacity: 1, duration: 1, ease: 'power1.inOut', paused: true, delay: .35 });
+    new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { tw.play(); ob.disconnect(); } }), { threshold: .55 }).observe(card);
   });
 
   /* how it works: the drawing gets measured */
