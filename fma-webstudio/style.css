@@ -115,7 +115,16 @@ fieldset{border:0;min-width:0}
 .ks figcaption b{font-weight:500;color:var(--bone);margin-right:8px}
 .ks__odd{margin-top:152px}
 .ks__oddhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end;margin-bottom:48px}
-.ks__row--odd{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ks__row--odd{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scroll-padding-inline:var(--pad)}
+.ks__row--odd::-webkit-scrollbar{display:none}
+.ks__row--odd>.ks__o{flex:none;width:calc((100% - 60px) / 4);min-width:0;scroll-snap-align:start}
+.ks__nav{display:flex;align-items:center;gap:8px;margin-top:28px}
+.ks__arrow{display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(243,236,224,.35);transition:border-color .2s,background .2s}
+.ks__arrow svg{width:20px;height:20px;fill:none;stroke:var(--bone);stroke-width:1.5}
+.ks__arrow:hover{border-color:var(--bone)}
+.ks__arrow:disabled{opacity:.3;cursor:default}
+.ks__count{margin-left:12px;font-size:14px;color:rgba(243,236,224,.7)}
+.ks__count b{font-weight:500;color:var(--bone)}
 .ks__frame{position:relative;aspect-ratio:3/4;overflow:hidden;background:#ddd}
 .ks__frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ks__c{opacity:0}
@@ -186,7 +195,7 @@ html:not(.js) .ks__c{opacity:1}
   .bar__links a:not(.btn):not(.num){display:none}
   .bd__grid{grid-template-columns:minmax(0,1fr);gap:28px}
   .bd__stage{position:relative;top:auto}
-  .ks__row--odd{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ks__row--odd>.ks__o{width:calc((100% - 20px) / 2.2)}
   .hw__steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:56px}
 }
 @media (max-width:700px){
@@ -241,7 +250,8 @@ html:not(.js) .ks__c{opacity:1}
   .ks__row::-webkit-scrollbar{display:none}
   .ks__row>*{flex:none;scroll-snap-align:start}
   .ks__row--sizes>*{width:82vw}
-  .ks__row--odd>*{width:72vw}
+  .ks__row--odd>.ks__o{width:72vw}
+  .ks__nav{display:none}
   .ks__odd{margin-top:96px}
   .ks__label{margin-top:36px}
 

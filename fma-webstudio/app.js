@@ -46,6 +46,24 @@
   });
   sms();
 
+  /* ---------- odd spaces: arrows + count ---------- */
+  const row = $('.ks__row--odd');
+  if (row) {
+    const cards = $$('.ks__o', row), [prev, next] = $$('.ks__arrow');
+    $('.ks__total').textContent = cards.length;
+    const step = () => cards[0].getBoundingClientRect().width + 20;
+    const upd = () => {
+      const first = Math.round(row.scrollLeft / step());
+      const vis = Math.max(1, Math.round(row.clientWidth / step()));
+      const b = $$('.ks__count b'); b[0].textContent = first + 1; b[1].textContent = Math.min(cards.length, first + vis);
+      prev.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+    };
+    [prev, next].forEach(btn => btn.addEventListener('click', () => row.scrollBy({ left: +btn.dataset.d * step() * 2, behavior: 'smooth' })));
+    row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+    row.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); row.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * step(), behavior: 'smooth' }); } });
+    row.tabIndex = 0; row.setAttribute('aria-label', 'Odd spaces, scroll sideways');
+  }
+
   /* ---------- desktop bar ---------- */
   const bar = $('.bar'), hero = $('.hx');
   if (bar && 'IntersectionObserver' in window) {
