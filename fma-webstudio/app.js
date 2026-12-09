@@ -112,7 +112,7 @@
         .from($('.lb', g), { scale: .6, opacity: 0, transformOrigin: '50% 50%', duration: .45, ease: 'back.out(2)' }, at + 1.05);
     });
     tl.add(reveal($('.hx__h1'), { duration: 1.1 }), .25)
-      .fromTo('.hx__kicker, .hx__copy, .hx__ctas', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease, stagger: .08 }, .55);
+;
 
     /* chapter titles */
     $$('.js-lines').forEach(el => {
@@ -152,19 +152,17 @@
   /* how it works: the rule measures across the steps */
   const steps = $('.hw__steps');
   gsap.set(steps, { '--p': 0 });
-  gsap.set($$('.hw__s > *:not(.hw__tick)', steps), { opacity: 0, y: 12 });
   ScrollTrigger.create({ trigger: steps, start: 'top 80%', once: true, onEnter: () => {
     gsap.to(steps, { '--p': 1, duration: 1.4, ease: 'power2.inOut' });
-    gsap.to($$('.hw__s', steps).map(s => $$(':scope > *:not(.hw__tick)', s)), { opacity: 1, y: 0, duration: .6, ease, stagger: .18, delay: .3 });
   }});
 
   /* ending: one door close on the lockup */
   const L = $('.en__door--l'), R = $('.en__door--r'), logo = $('.en__logo');
-  gsap.set(L, { rotationY: -104 }); gsap.set(R, { rotationY: 104 }); gsap.set(logo, { opacity: 0, y: 12 });
+  gsap.set(L, { rotationY: -104 }); gsap.set(R, { rotationY: 104 }); gsap.set(logo, { opacity: 0 });
   ScrollTrigger.create({ trigger: '.en__cab', start: 'top 70%', once: true, onEnter: () => {
     gsap.timeline()
       .to([L, R], { rotationY: 0, duration: 1.15, ease: 'power3.inOut' })
       .to([L, R], { rotationY: (i) => i ? -1.2 : 1.2, duration: .12, yoyo: true, repeat: 1, ease: 'sine.inOut' })
-      .to(logo, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, '-=.05');
+      .to(logo, { opacity: 1, duration: .7, ease: 'power1.out' }, '-=.05');
   }});
 })();
