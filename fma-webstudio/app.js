@@ -68,6 +68,12 @@
   const bar = $('.bar'), hero = $('.hx');
   if (bar && 'IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => bar.classList.toggle('is-on', !e.isIntersecting), { rootMargin: '-120px 0px 0px 0px' }).observe(hero);
+    /* phone: hide while scrolling down, slide back on scroll up */
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const y = scrollY, d = y - lastY;
+      if (Math.abs(d) > 6) { bar.classList.toggle('is-up', d > 0 && y > 200); lastY = y; }
+    }, { passive: true });
   }
 
   if (!hasG || reduce) { root.classList.remove('js'); return; }
@@ -119,12 +125,11 @@
 
   /* chapter measures draw from both ends */
   $$('.ch').forEach(ch => {
-    const [a, b] = $$('.ch__line', ch);
-    gsap.set([a, b], { scaleX: 0 });
-    gsap.set($('.ch__label', ch), { opacity: 0 });
+    const ln = $$('.ch__line', ch), lb = $('.ch__label', ch);
+    gsap.set(ln, { scaleX: 0 }); gsap.set(lb, { opacity: 0 });
     ScrollTrigger.create({ trigger: ch, start: 'top 88%', once: true, onEnter: () => {
-      gsap.to([a, b], { scaleX: 1, duration: 1, ease: 'power2.inOut' });
-      gsap.to($('.ch__label', ch), { opacity: 1, duration: .4, delay: .7 });
+      gsap.to(lb, { opacity: .72, duration: .5 });
+      gsap.to(ln, { scaleX: 1, duration: 1.1, ease: 'power2.inOut', delay: .1 });
     }});
   });
 
@@ -155,11 +160,11 @@
 
   /* ending: one door close on the lockup */
   const L = $('.en__door--l'), R = $('.en__door--r'), logo = $('.en__logo');
-  gsap.set(L, { rotationY: -104 }); gsap.set(R, { rotationY: 104 }); gsap.set([logo, ...$$('.en__seam')], { opacity: 0 });
+  gsap.set(L, { rotationY: -104 }); gsap.set(R, { rotationY: 104 }); gsap.set(logo, { opacity: 0, y: 12 });
   ScrollTrigger.create({ trigger: '.en__cab', start: 'top 70%', once: true, onEnter: () => {
     gsap.timeline()
       .to([L, R], { rotationY: 0, duration: 1.15, ease: 'power3.inOut' })
       .to([L, R], { rotationY: (i) => i ? -1.2 : 1.2, duration: .12, yoyo: true, repeat: 1, ease: 'sine.inOut' })
-      .to([logo, ...$$('.en__seam')], { opacity: 1, duration: .6, ease: 'power1.out' }, '-=.05');
+      .to(logo, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, '-=.05');
   }});
 })();

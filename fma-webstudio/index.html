@@ -21,14 +21,14 @@
 <!-- desktop bar after the hero -->
 <header class="bar" aria-label="Site">
   <a href="#top" class="bar__logo"><img src="assets/fma-wordmark-black.svg" alt="FMA Constructions" width="64" height="27"></a>
-  <nav class="bar__links"><a href="#builder">Kitchen builder</a><a href="#spaces">Ideas</a><a href="#how">How it works</a><a class="num" href="tel:+12673673388">(267) 367-3388</a><a class="btn btn--tape" href="sms:+12673673388">Text a photo</a></nav>
+  <nav class="bar__links"><a class="bar__d" href="#builder">Kitchen builder</a><a class="bar__d" href="#spaces">Ideas</a><a class="bar__d" href="#how">How it works</a><a class="bar__d num" href="tel:+12673673388">267 367 3388</a><a class="bar__text" href="sms:+12673673388">Text us a photo</a><a class="bar__tel" href="tel:+12673673388" aria-label="Call 267 367 3388"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a1.6 1.6 0 0 1-1.7 1.6A16.5 16.5 0 0 1 5 5.2a1.6 1.6 0 0 1 1.6-1.7z"/></svg></a></nav>
 </header>
 
 <main>
 <!-- 1 HERO -->
 <section class="hx" id="top">
   <nav class="hx__nav"><img class="hx__logo" src="assets/fma-wordmark-black.svg" alt="FMA Constructions" width="70" height="30">
-    <div class="hx__links"><a href="#builder">Kitchen builder</a><a href="#spaces">Ideas</a><a href="#how">How it works</a><a class="hx__call num" href="tel:+12673673388">(267) 367-3388</a><a class="btn btn--tape" href="sms:+12673673388">Text a photo</a></div></nav>
+    <div class="hx__links"><a href="#builder">Kitchen builder</a><a href="#spaces">Ideas</a><a href="#how">How it works</a><a class="hx__call num" href="tel:+12673673388">267 367 3388</a><a class="hx__text" href="sms:+12673673388">Text us a photo</a></div></nav>
   <div class="cover hx__cover">
     <img src="assets/hero-2752.webp" srcset="assets/hero-900.webp 900w, assets/hero-1600.webp 1600w, assets/hero-2752.webp 2752w" sizes="(max-width:700px) 210vw, 100vw" alt="Bright rowhouse kitchen with green lower cabinets, white oak uppers, a white oak pantry wall and a small island" width="2752" height="1536" fetchpriority="high">
     <svg class="dim hx__dim" viewBox="0 0 2752 1536" aria-hidden="true">
@@ -40,22 +40,21 @@
         <g class="lb"><rect x="2064" y="538" width="112" height="44"/><text x="2120" y="570" text-anchor="middle">96″</text></g></g>
     </svg>
   </div>
-  <span class="hx__tag">Design idea</span>
   <div class="hx__scrim"></div><div class="hx__navscrim"></div>
   <div class="hx__bottom">
     <p class="hx__kicker">Kitchen cabinets, built for your wall</p>
     <h1 class="display hx__h1 js-lines">Custom</h1>
     <div class="hx__row">
       <div class="hx__copy"><p>Measured, built and installed by one crew. The person who measures your wall is the person who installs it.</p>
+        <div class="hx__ctas"><a class="btn btn--bone" href="sms:+12673673388">Text us a photo<span class="btn__ar" aria-hidden="true">→</span></a><a class="tlink num" href="tel:+12673673388">or call 267 367 3388</a></div>
         <span class="hx__area">Philadelphia · Bucks · Montgomery · New Jersey</span></div>
-      <div class="hx__ctas"><a class="btn btn--tape" href="sms:+12673673388">Text us a photo of your kitchen</a><a class="hx__phone num" href="tel:+12673673388">or call (267) 367-3388</a></div>
     </div>
   </div>
 </section>
 
 <!-- 2 KITCHEN BUILDER (Signature) -->
 <section class="bd" id="builder" aria-labelledby="bd-title">
-  <div class="ch"><span class="ch__line"></span><span class="ch__label">Build yours</span><span class="ch__line"></span></div>
+  <div class="ch"><span class="ch__label">Build yours</span><span class="ch__line"></span></div>
   <div class="bd__grid">
     <div class="bd__stage">
       <div class="bd__photo">
@@ -65,16 +64,15 @@
       </div>
       <div class="bd__result bd__result--stage">
         <p class="bd__spec display" aria-live="polite"><span data-o="shape">L-shape</span> · <span data-o="door">Shaker</span> · <span data-o="color">Black</span></p>
-        <a class="btn btn--tape bd__send" href="sms:+12673673388">Text us this</a>
+        <a class="btn btn--ink bd__send" href="sms:+12673673388">Text us a photo<span class="btn__ar" aria-hidden="true">→</span></a>
       </div>
-      <p class="bd__note bd__note--stage">Photos are design ideas. Yours gets built to your measurements.</p>
     </div>
     <div class="bd__panel">
       <h2 class="display bd__title js-lines" id="bd-title"><span class="nb">Pick a shape,</span> <span class="nb">a door,</span> <span class="nb">a color.</span></h2>
       <p class="bd__lede">Three taps. Then text it to us with a photo of your kitchen. We come measure and build the real thing for your wall.</p>
 
       <fieldset class="bd__step">
-        <legend><span class="bd__n num">1</span>Shape</legend>
+        <legend>Shape<span class="bd__dash">—</span><b data-o="shape">L-shape</b></legend>
         <div class="bd__opts bd__opts--shape" role="radiogroup">
           <button type="button" class="bd__opt" data-k="shape" data-v="onewall" data-l="One wall" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h36v8H6z"/></svg><span>One wall</span></button>
           <button type="button" class="bd__opt" data-k="shape" data-v="galley" data-l="Galley" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 8h36v7H6zM6 33h36v7H6z"/></svg><span>Galley</span></button>
@@ -84,7 +82,7 @@
       </fieldset>
 
       <fieldset class="bd__step">
-        <legend><span class="bd__n num">2</span>Door</legend>
+        <legend>Door<span class="bd__dash">—</span><b data-o="door">Shaker</b></legend>
         <div class="bd__opts bd__opts--door" role="radiogroup">
           <button type="button" class="bd__opt" data-k="door" data-v="shaker" data-l="Shaker" aria-pressed="true"><svg viewBox="0 0 36 48" aria-hidden="true"><rect x="4" y="4" width="28" height="40"/><rect x="10" y="10" width="16" height="28"/></svg><span>Shaker</span></button>
           <button type="button" class="bd__opt" data-k="door" data-v="slab" data-l="Slab" aria-pressed="false"><svg viewBox="0 0 36 48" aria-hidden="true"><rect x="4" y="4" width="28" height="40"/></svg><span>Slab</span></button>
@@ -92,7 +90,7 @@
       </fieldset>
 
       <fieldset class="bd__step">
-        <legend><span class="bd__n num">3</span>Color</legend>
+        <legend>Color<span class="bd__dash">—</span><b data-o="color">Black</b></legend>
         <div class="bd__opts bd__opts--color" role="radiogroup">
           <button type="button" class="bd__sw" data-k="color" data-v="black" data-l="Black" aria-pressed="true" style="--c:#2b2b2c"><i></i><span>Black</span></button>
           <button type="button" class="bd__sw" data-k="color" data-v="gray" data-l="Gray" aria-pressed="false" style="--c:#8d9092"><i></i><span>Gray</span></button>
@@ -105,16 +103,15 @@
 
       <div class="bd__result bd__result--panel">
         <p class="bd__spec display"><span data-o="shape">L-shape</span> · <span data-o="door">Shaker</span> · <span data-o="color">Black</span></p>
-        <a class="btn btn--tape bd__send" href="sms:+12673673388">Text us this</a>
+        <a class="btn btn--ink bd__send" href="sms:+12673673388">Text us a photo<span class="btn__ar" aria-hidden="true">→</span></a>
       </div>
-      <p class="bd__note bd__note--panel">Photos are design ideas. Yours gets built to your measurements.</p>
     </div>
   </div>
 </section>
 
 <!-- 3 ANY SIZE + WHERE STOCK CAN'T GO -->
 <section class="ks" id="spaces" aria-labelledby="ks-title">
-  <div class="ch ch--dark"><span class="ch__line"></span><span class="ch__label">Any size, any wall</span><span class="ch__line"></span></div>
+  <div class="ch ch--dark"><span class="ch__label">Any size, any wall</span><span class="ch__line"></span></div>
   <div class="ks__head">
     <h2 class="display ks__title js-lines" id="ks-title">Small, medium or big.</h2>
     <p class="ks__lede">A rowhouse galley gets the same custom build as a big family kitchen.</p>
@@ -161,12 +158,11 @@
         <figcaption><b>Under the soffit</b> Slate blue shaker</figcaption></figure>
     </div>
   </div>
-  <p class="ks__label">All photos in this section are design ideas, not FMA jobs.</p>
 </section>
 
 <!-- 4 HOW IT WORKS -->
 <section class="hw" id="how" aria-labelledby="hw-title">
-  <div class="ch"><span class="ch__line"></span><span class="ch__label">How it works</span><span class="ch__line"></span></div>
+  <div class="ch"><span class="ch__label">How it works</span><span class="ch__line"></span></div>
   <div class="hw__head">
     <h2 class="display hw__title js-lines" id="hw-title">One crew, start to finish.</h2>
     <figure class="hw__draw">
@@ -188,18 +184,17 @@
 
 <!-- 5 OFFER (the one oak section) -->
 <section class="of" id="offer" aria-labelledby="of-title">
-  <div class="ch ch--dark"><span class="ch__line"></span><span class="ch__label">Right now</span><span class="ch__line"></span></div>
+  <div class="ch ch--dark"><span class="ch__label">Right now</span><span class="ch__line"></span></div>
   <div class="of__grid">
     <div class="of__a">
       <h2 class="display of__title js-lines" id="of-title">First customers pay less.</h2>
       <p>We’re booking our first kitchens. Let us photograph the finished job and leave an honest Google review, and you get a lower price.</p>
     </div>
-    <div class="of__div" aria-hidden="true"></div>
-    <div class="of__b">
-      <p class="of__big display">Free</p>
-      <h3 class="of__h3">Photo preview</h3>
+    <div class="of__card">
+      <p class="lbl">Free photo preview</p>
+      <h3 class="display of__h3">See your new cabinets in your own kitchen first.</h3>
       <p>Text us a photo of your kitchen. We send it back showing your new cabinets, before you pay anything.</p>
-      <a class="btn btn--ink" href="sms:+12673673388?&amp;body=Hi%20FMA%2C%20here%E2%80%99s%20a%20photo%20of%20my%20kitchen%20for%20the%20free%20preview%3A">Text a photo</a>
+      <a class="btn btn--ink" href="sms:+12673673388?&amp;body=Hi%20FMA%2C%20here%E2%80%99s%20a%20photo%20of%20my%20kitchen%20for%20the%20free%20preview%3A">Text us a photo<span class="btn__ar" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -207,23 +202,25 @@
 <!-- 6 ENDING -->
 <section class="en" id="contact" aria-labelledby="en-title">
   <div class="en__cab" aria-hidden="true">
-    <div class="en__door en__door--l"><i class="en__pull"></i></div>
-    <div class="en__door en__door--r"><i class="en__pull"></i></div>
-    <i class="en__seam en__seam--t"></i><i class="en__seam en__seam--b"></i>
-    <img class="en__logo" src="assets/fma-logo-full-black.svg" alt="" width="1540" height="1002">
+    <div class="en__door en__door--l"><i class="en__panel"></i><i class="en__pull"></i></div>
+    <div class="en__door en__door--r"><i class="en__panel"></i><i class="en__pull"></i></div>
   </div>
+  <div class="en__brand"><img class="en__logo" src="assets/fma-wordmark-oak.svg" alt="FMA" width="1460" height="627"><p class="lbl">Kitchen cabinetry · Philadelphia</p></div>
   <h2 class="en__sr" id="en-title">Contact FMA Constructions</h2>
   <div class="en__info">
-    <a class="en__phone display num" href="tel:+12673673388">(267) 367-3388</a>
-    <p class="en__line">Text or call. Philadelphia · Bucks · Montgomery · New Jersey</p>
-    <div class="en__ctas"><a class="btn btn--tape" href="sms:+12673673388">Text a photo</a><a class="btn btn--line" href="tel:+12673673388">Call</a></div>
-    <p class="en__more"><a href="mailto:fmaconstructions@gmail.com">fmaconstructions@gmail.com</a><a href="https://instagram.com/fmaconstructions" rel="noopener" target="_blank">@fmaconstructions</a></p>
+    <a class="en__phone display num" href="tel:+12673673388">267 367 3388</a>
+    <p class="en__line">Text or call. Same person who measures your wall.</p>
+    <div class="en__ctas"><a class="btn btn--bone" href="sms:+12673673388">Text us a photo<span class="btn__ar" aria-hidden="true">→</span></a></div>
   </div>
-  <footer class="en__foot"><span>© 2026 FMA Constructions</span><span>Kitchen photos are design ideas, not finished FMA jobs.</span></footer>
+  <footer class="en__foot">
+    <div><img src="assets/fma-wordmark-oak.svg" alt="FMA Constructions" width="74" height="32"><p>© 2026 FMA Constructions</p></div>
+    <div><p class="lbl">Where we work</p><p>Philadelphia · Bucks · Montgomery · New Jersey</p></div>
+    <div><p class="lbl">Contact</p><p><a href="mailto:fmaconstructions@gmail.com">fmaconstructions@gmail.com</a><br><a href="https://instagram.com/fmaconstructions" rel="noopener" target="_blank">@fmaconstructions</a></p></div>
+    <p class="en__disc">Kitchen and room photos on this site are design ideas, not finished FMA jobs. Yours is built to your measurements.</p>
+  </footer>
 </section>
 </main>
 
-<div class="sticky"><a class="btn btn--tape" href="sms:+12673673388">Text a photo</a><a class="btn btn--line" href="tel:+12673673388">Call</a></div>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
