@@ -1,0 +1,59 @@
+<html><head><link rel="stylesheet" href="base.css"><style>
+.s{background:#000}
+.glow{position:absolute;right:-380px;top:-420px;width:1300px;height:1300px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,31,.20),rgba(255,210,31,.05) 45%,rgba(255,210,31,0) 68%)}
+.nav{top:44px}
+.navlinks{display:flex;gap:56px;margin-left:120px;font:400 14px Outfit;letter-spacing:.14em;opacity:.75}
+.tag{font:400 17px Outfit;letter-spacing:.04em;color:rgba(255,255,255,.75)}
+h1{position:absolute;left:80px;top:128px;font:400 76px/1.04 Outfit;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--y)}
+.tags{position:absolute;right:80px;top:150px;display:flex;gap:80px}
+/* left white panel = huge comparison */
+.cmp{position:absolute;left:80px;top:340px;width:640px;height:560px;color:#0d0d0d}
+.cmp .top{position:absolute;left:0;top:0;width:640px;height:280px;background:#fff;padding:38px 48px}
+.cmp .bot{position:absolute;left:0;top:280px;width:640px;height:280px;background:var(--y);padding:38px 48px}
+.cmp .lb{font:500 15px Outfit;letter-spacing:.14em;text-transform:uppercase;color:#0d0d0d;opacity:.6}
+.cmp .n{font:300 164px/.9 Outfit;letter-spacing:-.05em;margin-top:14px}
+.cmp .cap{font:400 20px/1.35 Outfit;margin-top:10px;color:#1a1a1a}
+.cmp .vs{position:absolute;right:48px;top:243px;width:74px;height:74px;border-radius:50%;background:#0d0d0d;color:#fff;display:grid;place-items:center;font:500 20px Outfit;letter-spacing:.06em}
+.tri{position:absolute;right:26px;bottom:26px;width:0;height:0;border-left:22px solid transparent;border-bottom:22px solid #0d0d0d}
+/* right black panel = bars */
+.bars{position:absolute;left:720px;top:340px;width:1120px;height:560px;background:radial-gradient(ellipse at 100% 0%,rgba(255,210,31,.16),rgba(255,210,31,0) 55%),#0b0b0b;border:1px solid rgba(255,255,255,.1);padding:44px 56px 0 56px}
+.bars .hd{display:flex;justify-content:space-between;font:400 17px Outfit;color:rgba(255,255,255,.7);letter-spacing:.04em;margin-bottom:22px}
+.row{display:grid;grid-template-columns:390px 1fr;align-items:center;height:88px;border-top:1px solid rgba(255,255,255,.12)}
+.row .l{font:400 21px/1.3 Outfit;color:#fff}
+.row .l small{display:block;font-size:18px;color:rgba(255,255,255,.6)}
+.row .b{display:flex;align-items:center;gap:22px}
+.row .b u{display:block;height:30px;--c:rgba(255,255,255,.9);background:repeating-linear-gradient(90deg,var(--c) 0 13px,transparent 13px 16px)}
+.row .b span{font:300 34px Outfit;letter-spacing:-.02em}
+.row.g .b u{--c:rgba(255,255,255,.4)}
+.row.sb .l{color:var(--y)}
+.row.sb .b u{--c:var(--y)}
+.row.sb .b span{color:var(--y);font-weight:400}
+.tri2{position:absolute;right:28px;top:28px;width:0;height:0;border-left:24px solid transparent;border-top:24px solid #fff}
+.mg{position:absolute;left:80px;top:926px;right:80px;display:flex;align-items:baseline;gap:28px;font:300 30px Outfit;letter-spacing:-.01em}
+.mg b{font-weight:500;color:var(--y)}
+.src{position:absolute;left:80px;top:1000px;right:80px;font:300 15px Outfit;color:rgba(255,255,255,.55);letter-spacing:.01em}
+</style></head><body><div class="s">
+<div class="glow"></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">IV. Unique Value Proposition &nbsp;·&nbsp; 09 / 20</span></div>
+<h1>On a $25 order, this is<br><em>what the restaurant pays.</em></h1>
+<div class="tags"><span class="tag">[Fee per $25 order]</span><span class="tag">[DoorDash vs ScrollBite]</span></div>
+
+<div class="cmp">
+  <div class="top"><div class="lb">DoorDash delivery, Premier (30%)</div><div class="n">$7.50</div></div>
+  <div class="bot"><div class="lb">ScrollBite referral</div><div class="n">$2.50</div><div class="cap">(10%, plus the $99 monthly package)</div><div class="tri"></div></div>
+  <div class="vs">VS</div>
+</div>
+
+<div class="bars"><div class="tri2"></div>
+  <div class="hd"><span>[What the restaurant pays]</span><span style="margin-right:60px">[1 block = $0.25]</span></div>
+  <div class="row"><div class="l">DoorDash delivery, Basic (15%)</div><div class="b"><u style="width:240px"></u><span>$3.75</span></div></div>
+  <div class="row"><div class="l">DoorDash delivery, Plus (25%)</div><div class="b"><u style="width:400px"></u><span>$6.25</span></div></div>
+  <div class="row"><div class="l">DoorDash delivery, Premier (30%)</div><div class="b"><u style="width:480px"></u><span>$7.50</span></div></div>
+  <div class="row g"><div class="l">DoorDash pickup (6%)</div><div class="b"><u style="width:96px"></u><span>$1.50</span></div></div>
+  <div class="row sb"><div class="l">ScrollBite referral (10%, plus<br>the $99 monthly package)</div><div class="b"><u style="width:160px"></u><span>$2.50</span></div></div>
+</div>
+
+<div class="mg"><span>Restaurant margins can be as low as <b>3 to 5%.</b></span><span style="opacity:.7">A 25% fee can erase the profit on an order.</span></div>
+<div class="src">Sources: DoorDash merchant pricing; Toast, citing Restaurant365, on margins (2026). ScrollBite 10% is a test assumption.</div>
+</div></body></html>

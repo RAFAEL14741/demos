@@ -1,0 +1,53 @@
+<html><head><link rel="stylesheet" href="base.css"><style>
+.s{background:#070707}
+.shard{position:absolute;background:#141414;transform-origin:0 0}
+.nav{top:56px}
+h1{position:absolute;left:80px;top:120px;font:800 84px/1 Jost;letter-spacing:-.005em;color:#fff;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--y)}
+.col{position:absolute;top:262px;width:520px}
+.shape{position:relative;height:400px}
+.ph{position:absolute;background-size:cover;background-repeat:no-repeat;filter:url(#duo)}
+/* 1: circle with rings */
+.c1 .ph{left:80px;top:20px;width:360px;height:360px;border-radius:50%;background-image:url(a/phone.jpg);background-position:68% 45%;background-size:auto 130%}
+.rings{position:absolute;left:0;top:-60px;width:520px;height:520px}
+/* 2: diagonal rounded stripes */
+.c2 .ph{left:-40px;top:-46px;width:600px;height:470px;background-image:url(a/vendor.jpg);background-position:45% 40%;
+ -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='470'><g transform='rotate(-48 300 235)' fill='black'><rect x='213' y='16' width='174' height='70' rx='35'/><rect x='124' y='108' width='352' height='70' rx='35'/><rect x='53' y='200' width='494' height='70' rx='35'/><rect x='152' y='292' width='296' height='70' rx='35'/><rect x='208' y='384' width='184' height='70' rx='35'/></g></svg>");-webkit-mask-size:100% 100%}
+/* 3: leaf */
+.c3 .ph{left:60px;top:10px;width:400px;height:380px;border-radius:0 400px 0 400px;background-image:url(a/dump_top.jpg);background-position:50% 35%}
+.leafline{position:absolute;left:36px;top:-14px;width:448px;height:428px;border:1px solid rgba(255,210,31,.55);border-radius:0 440px 0 440px}
+.vein{position:absolute;left:60px;top:10px;width:400px;height:380px;background:linear-gradient(43.5deg,transparent calc(50% - 2px),#070707 calc(50% - 2px),#070707 calc(50% + 2px),transparent calc(50% + 2px))}
+.num{position:absolute;width:96px;height:96px;border-radius:50%;background:#fff;color:#0d0d0d;display:grid;place-items:center;font:800 36px Jost;box-shadow:0 0 0 10px #070707}
+.num.y{background:var(--y)}
+.col h3{margin-top:44px;font:800 46px/1 Jost;letter-spacing:.01em;color:#fff;text-transform:uppercase}
+.col h3::after{content:"";display:block;width:56px;height:4px;background:var(--y);margin-top:18px}
+.col p{margin-top:18px;font:300 21px/1.42 Outfit;color:rgba(255,255,255,.82)}
+.why{position:absolute;left:80px;right:80px;top:962px;display:flex;gap:26px;align-items:baseline;border-top:1px solid rgba(255,255,255,.18);padding-top:24px}
+.why b{font:800 22px Jost;letter-spacing:.06em;text-transform:uppercase;color:var(--y);white-space:nowrap}
+.why span{font:400 24px/1.35 Outfit;color:#fff}
+</style></head><body><div class="s">
+<svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.025 0.2 0.62 1 1"/><feFuncG type="table" tableValues="0.025 0.15 0.5 0.82 0.9"/><feFuncB type="table" tableValues="0.025 0.03 0.05 0.12 0.4"/></feComponentTransfer></filter></svg>
+<!-- dark diagonal shards like the ref background -->
+<div class="shard" style="left:1100px;top:-200px;width:260px;height:1500px;transform:rotate(32deg)"></div>
+<div class="shard" style="left:1700px;top:-100px;width:180px;height:1500px;transform:rotate(32deg);background:#0f0f0f"></div>
+<div class="shard" style="left:300px;top:600px;width:200px;height:1200px;transform:rotate(-58deg);background:#101010"></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">III. Customer Segments &nbsp;·&nbsp; 07 / 20</span></div>
+<h1>Diners, Restaurants, <em>Creators.</em></h1>
+
+<div class="col c1" style="left:80px"><div class="shape">
+ <svg class="rings" viewBox="0 0 520 520"><g fill="none">
+  <circle cx="260" cy="260" r="212" stroke="rgba(255,210,31,.9)" stroke-width="18" stroke-dasharray="560 772" stroke-linecap="round" transform="rotate(-160 260 260)"/>
+  <circle cx="260" cy="260" r="212" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+  <circle cx="260" cy="260" r="246" stroke="rgba(255,255,255,.5)" stroke-width="1.2" stroke-dasharray="2 9"/>
+ </g></svg>
+ <div class="ph"></div><div class="num y" style="left:20px;top:300px">01</div></div>
+ <h3>Diners</h3><p>Gen Z, students and young locals in Philadelphia who find food on TikTok, then have to leave the app to order. They want proof the dish looks like the video.</p></div>
+
+<div class="col c2" style="left:700px"><div class="shape"><div style="position:absolute;left:46px;top:34px;width:500px;height:340px;border:1px solid rgba(255,210,31,.55)"></div><div class="ph"></div><div class="num" style="left:0;top:300px">02</div></div>
+ <h3>Restaurants</h3><p>Independent spots with thin margins. They can't afford 15 to 30% delivery fees, and they need new customers to find them.</p></div>
+
+<div class="col c3" style="left:1320px"><div class="shape"><div class="leafline"></div><div class="ph"></div><div class="vein"></div><div class="num" style="left:0;top:300px">03</div></div>
+ <h3>Creators</h3><p>Local food lovers 18+, starting with Temple and Drexel students, who want flat-rate paid work and a portfolio.</p></div>
+
+<div class="why"><b>Why these three:</b><span>each needs the other two. Diners bring orders, restaurants pay, and creators fill the feed.</span></div>
+</div></body></html>

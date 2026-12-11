@@ -1,0 +1,66 @@
+<html><head><link rel="stylesheet" href="base.css"><style>
+.s{background:#050505}
+.bg{position:absolute;inset:0;background:url(a/vendor.jpg) 50% 60%/cover;filter:brightness(.55) saturate(.4) contrast(1.1) blur(6px);transform:scale(1.08)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.35) 35%,rgba(0,0,0,.45) 65%,rgba(0,0,0,.85) 100%)}
+.frame{position:absolute;inset:26px;border:1px solid rgba(255,255,255,.18);border-radius:34px}
+h1{position:absolute;left:80px;top:122px;font:200 62px/1.06 Outfit;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--y)}
+.lead{position:absolute;right:80px;top:140px;width:520px;font:300 21px/1.5 Outfit;color:rgba(255,255,255,.82)}
+.lead b{font-weight:400;color:#fff}
+.word{position:absolute;left:0;right:0;top:214px;text-align:center;font:200 390px/1 Outfit;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);background:linear-gradient(180deg,rgba(255,255,255,.30) 20%,rgba(255,255,255,.06) 75%);-webkit-background-clip:text;background-clip:text}
+.card{position:absolute;top:546px;width:536px;height:430px;padding:26px 28px;border-radius:26px;background:rgba(255,255,255,.07);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.17);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.card .hd{display:flex;align-items:baseline;gap:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.16)}
+.card .hd b{font:200 44px/1 Outfit;color:var(--y)}
+.card .hd span{font:400 25px Outfit;letter-spacing:-.005em}
+.ui{margin-top:20px;height:314px;border-radius:18px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);padding:18px;position:relative;overflow:hidden}
+.btn{position:absolute;left:18px;right:18px;bottom:18px;height:54px;border-radius:27px;background:var(--y);color:#0d0d0d;display:grid;place-items:center;font:600 19px Outfit}
+.btn.k{background:#fff}
+/* card1 */
+.vid{position:absolute;inset:0;background:url(a/dump_tall.jpg) 50% 35%/cover}
+.vid:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.8) 80%)}
+.vn{position:absolute;left:20px;bottom:86px;font:600 22px Outfit;z-index:2}
+.vn small{display:block;font:400 16px Outfit;opacity:.85;margin-top:4px}
+.tapdot{position:absolute;right:120px;bottom:30px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 10px rgba(255,255,255,.18);z-index:3}
+/* card2 */
+.ttl{font:500 18px Outfit;letter-spacing:.01em;color:rgba(255,255,255,.9);margin-bottom:12px}
+.dr{display:flex;align-items:center;gap:14px;height:56px;border-top:1px solid rgba(255,255,255,.1)}
+.dr i{width:46px;height:46px;border-radius:12px;background-size:cover;background-position:center;flex:none}
+.dr span{flex:1;font:400 19px Outfit}
+.dr b{font:500 19px Outfit;color:var(--y)}
+.dr u{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);flex:none;display:grid;place-items:center}
+.dr u.on{background:var(--y);border-color:var(--y)}
+/* card3 */
+.rn{font:600 22px Outfit}
+.rs{font:400 16px Outfit;color:rgba(255,255,255,.65);margin:2px 0 12px}
+.op{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 16px;margin-bottom:8px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:400 19px Outfit}
+.op.on{border-color:var(--y)}
+.op em{font-style:normal;opacity:.5}
+.arr{position:absolute;top:760px;width:40px;height:40px;border-radius:50%;background:var(--y);display:grid;place-items:center;z-index:3;box-shadow:0 0 0 8px rgba(0,0,0,.4)}
+</style></head><body><div class="s">
+<div class="bg"></div><div class="shade"></div><div class="frame"></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">V. Solution &nbsp;·&nbsp; 13 / 20</span></div>
+
+<h1>No delivery fleet.<br><em>The order goes to the restaurant.</em></h1>
+<div class="lead">We skip drivers and refunds. <b>We keep the video, the score and the tap.</b> We earn a small fee on tracked orders.</div>
+<div class="word">DIRECT</div>
+
+<div class="card" style="left:80px"><div class="hd"><b>01</b><span>Watch, then tap Order</span></div>
+  <div class="ui" style="padding:0"><div class="vid"></div><div class="vn">Nonna's Dumplings</div><div class="btn" style="z-index:2">Order now</div><div class="tapdot"></div></div></div>
+
+<div class="card" style="left:692px"><div class="hd"><b>02</b><span>Pick your dishes</span></div>
+  <div class="ui"><div class="ttl">Choose your dishes</div>
+    <div class="dr"><i style="background-image:url(a/dump_tall.jpg)"></i><span>Pork soup dumplings</span><b>$14</b><u class="on"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#0d0d0d" stroke-width="2"/></svg></u></div>
+    <div class="dr"><i style="background-image:url(a/dump_circ.jpg)"></i><span>Pan-fried dumplings</span><b>$12</b><u class="on"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" fill="none" stroke="#0d0d0d" stroke-width="2"/></svg></u></div>
+    <div class="dr"><i style="background-image:url(a/griddle.jpg)"></i><span>Sesame noodles</span><b>$11</b><u></u></div>
+    <div class="btn">Continue</div></div></div>
+
+<div class="card" style="left:1304px"><div class="hd"><b>03</b><span>Finish on their page</span></div>
+  <div class="ui"><div class="rn">Nonna's Dumplings</div><div class="rs">Order on their page</div>
+    <div class="op on"><span>Toast</span><em>›</em></div>
+    <div class="op"><span>Square</span><em>›</em></div>
+    <div class="op"><span>WhatsApp</span><em>›</em></div>
+    <div class="btn k">Order on Toast</div></div></div>
+
+<div class="arr" style="left:634px"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7h15M10 1l6 6-6 6" fill="none" stroke="#0d0d0d" stroke-width="2"/></svg></div>
+<div class="arr" style="left:1246px"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7h15M10 1l6 6-6 6" fill="none" stroke="#0d0d0d" stroke-width="2"/></svg></div>
+</div></body></html>

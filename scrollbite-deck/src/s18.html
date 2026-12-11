@@ -1,0 +1,44 @@
+<html><head><link rel="stylesheet" href="base.css"><style>
+.s{background:#121212}
+.band{position:absolute;background:#080808}
+svg.ph{position:absolute;left:0;top:0}
+h1{position:absolute;left:80px;top:118px;font:800 72px/1 Jost;letter-spacing:.005em;text-transform:uppercase;color:#fff}
+h1 span{color:var(--y)}
+.sub{position:absolute;left:84px;top:208px;width:90px;height:4px;background:var(--y)}
+.hd{position:absolute;top:258px;font:600 16px Jost;letter-spacing:.2em;text-transform:uppercase;color:var(--y)}
+.hd::after{content:"";display:block;width:34px;height:2px;background:rgba(255,255,255,.5);margin-top:10px}
+.row{position:absolute;left:80px;width:1250px;height:124px;display:grid;grid-template-columns:118px 350px 340px 1fr;align-items:center;border-top:1px solid rgba(255,255,255,.1)}
+.row:last-of-type{border-bottom:1px solid rgba(255,255,255,.1)}
+.nc{position:relative;width:76px;height:76px;border-radius:50%;background:#fff;color:#0c0c0c;display:grid;place-items:center;font:800 30px Jost;box-shadow:0 0 0 7px #121212,0 0 0 9px rgba(255,255,255,.55)}
+.row:nth-child(odd) .nc{}
+.rk{font:700 27px/1.15 Jost;color:#fff;padding-right:20px}
+.wy{font:300 21px/1.4 Outfit;color:rgba(255,255,255,.75);padding-right:30px}
+.pl{font:400 21px/1.4 Outfit;color:#fff;white-space:nowrap;display:flex;gap:14px;align-items:flex-start}
+.pl::before{content:"";flex:none;width:16px;height:2px;background:var(--y);margin-top:14px}
+.by{position:absolute;right:80px;bottom:56px;font:800 italic 22px Jost;letter-spacing:.06em;color:#fff;text-transform:uppercase}
+</style></head><body><div class="s">
+<div class="band" style="left:700px;top:-900px;width:420px;height:3000px;transform:rotate(45deg);opacity:.9"></div><div class="band" style="left:1500px;top:-700px;width:260px;height:3000px;transform:rotate(45deg);opacity:.7"></div>
+<svg class="ph" width="1920" height="1080">
+ <defs>
+  <filter id="duo" color-interpolation-filters="sRGB">
+   <feComponentTransfer><feFuncR type="gamma" exponent="0.9" amplitude="1.2"/><feFuncG type="gamma" exponent="0.9" amplitude="1.2"/><feFuncB type="gamma" exponent="0.9" amplitude="1.2"/></feComponentTransfer>
+   <feColorMatrix type="matrix" values=".1956 .6580 .0664 0 .07  .1593 .5359 .0541 0 .07  .0186 .0627 .0063 0 .06  0 0 0 1 0"/>
+  </filter>
+  <clipPath id="stripes"><rect transform="translate(1665 560) rotate(-45)" x="-120" y="-285" width="520" height="120" rx="60"/><rect transform="translate(1665 560) rotate(-45)" x="-270" y="-135" width="610" height="120" rx="60"/><rect transform="translate(1665 560) rotate(-45)" x="-420" y="15" width="710" height="120" rx="60"/><rect transform="translate(1665 560) rotate(-45)" x="-390" y="165" width="510" height="120" rx="60"/></clipPath>
+ </defs>
+ <g clip-path="url(#stripes)"><rect x="1300" y="0" width="620" height="1080" fill="#111"/><image href="a/vendor.jpg" x="1225" y="80" width="1000" height="900" preserveAspectRatio="xMidYMid slice" filter="url(#duo)"/></g>
+ <line x1="1330" y1="1080" x2="1920" y2="490" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+ 
+</svg>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">V. Solution &nbsp;·&nbsp; 18 / 20</span></div>
+<h1>Five risks, <span>each with a plan.</span></h1>
+<div class="sub"></div>
+<div class="hd" style="left:198px">Risk</div><div class="hd" style="left:548px">Why it matters</div><div class="hd" style="left:888px">Our plan</div>
+<div>
+<div class="row" style="top:318px"><div class="nc">1</div><div class="rk">Cold start</div><div class="wy">An empty feed means no users</div><div class="pl">Pay creators to fill it before launch</div></div>
+<div class="row" style="top:442px"><div class="nc">2</div><div class="rk">Restaurants will not pay</div><div class="wy">Margins are only 3 to 5%</div><div class="pl">Free first month, then pay on results</div></div>
+<div class="row" style="top:566px"><div class="nc">3</div><div class="rk">Rivals add video</div><div class="wy">DoorDash and Uber Eats already testing</div><div class="pl">Win one neighborhood deeper than they can</div></div>
+<div class="row" style="top:690px"><div class="nc">4</div><div class="rk">Order tracking leaks</div><div class="wy">Orders not credited to us</div><div class="pl">Unique links, codes, restaurant confirms</div></div>
+<div class="row" style="top:814px"><div class="nc">5</div><div class="rk">Weak creator videos</div><div class="wy">Poor videos hurt trust</div><div class="pl">Shot lists and review before posting</div></div>
+</div>
+</div></body></html>

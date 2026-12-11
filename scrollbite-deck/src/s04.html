@@ -1,0 +1,37 @@
+<html><head><link rel="stylesheet" href="base.css"><style>
+.s{background:radial-gradient(ellipse 1300px 700px at 50% -10%,#1d1c17 0%,#0b0b0a 60%,#070707 100%)}
+.frame{position:absolute;inset:26px;border:1px solid rgba(255,255,255,.12);border-radius:34px}
+.nav{top:56px}
+h1{position:absolute;left:0;right:0;top:100px;text-align:center;font:200 104px/.98 Outfit;letter-spacing:-.025em;color:#fff}
+h1 span{display:block}
+h1 span+span{color:var(--y);margin-top:6px}
+.cols{position:absolute;left:80px;right:80px;top:362px;height:568px;display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:44px}
+.col{position:relative;display:flex;flex-direction:column}
+.rule{height:3px;background:rgba(255,255,255,.28);border-radius:2px}
+.col.on .rule{background:var(--y)}
+.lab{margin-top:16px;font:300 20px Outfit;letter-spacing:.04em;color:rgba(255,255,255,.75)}
+.col h3{margin-top:14px;font:500 30px Outfit;letter-spacing:.06em;text-transform:uppercase}
+.col p{margin-top:10px;font:300 21px/1.4 Outfit;color:rgba(255,255,255,.78);max-width:520px}
+.ph{margin-top:24px;flex:1;border-radius:22px;background-size:cover;background-repeat:no-repeat;filter:saturate(.62) contrast(1.18) brightness(.66) sepia(.12);box-shadow:inset 0 -140px 140px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1),0 30px 60px rgba(0,0,0,.6)}
+.p1{background-image:url(a/phone.jpg);background-position:62% 40%}
+.p3{background-image:url(a/vendor.jpg);background-position:48% 50%}
+/* middle column: photo first, text sits inside it (Altai col 3 variant) */
+.col.mid .ph{margin-top:0;position:absolute;left:0;right:0;top:64px;bottom:0;background-image:url(a/dump_top.jpg);background-position:50% 40%}
+.col.mid .ov{position:absolute;left:0;right:0;bottom:0;height:300px;border-radius:0 0 22px 22px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.82) 55%)}
+.col.mid .txt{position:absolute;left:30px;right:30px;bottom:28px}
+.col.mid .txt h3{margin-top:0}
+.one{position:absolute;left:80px;right:80px;top:962px;display:grid;grid-template-columns:190px 1fr;column-gap:30px;align-items:start;border-top:1px solid rgba(255,255,255,.16);padding-top:22px}
+.one b{font:500 17px Outfit;letter-spacing:.16em;text-transform:uppercase;color:var(--y);padding-top:5px}
+.one span{font:300 23px/1.4 Outfit;color:#fff}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-right:12px;transform:translateY(-3px)}
+</style></head><body><div class="s">
+<div class="frame"></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">I. Overview &nbsp;·&nbsp; 04 / 20</span></div>
+<h1><span>Watch the dish. Trust the score.</span><span>Order in one tap.</span></h1>
+<div class="cols">
+ <div class="col on"><div class="rule"></div><div class="lab">/ 01</div><h3>Watch</h3><p>A full-screen feed of 10 to 30 second videos from independent restaurants near you.</p><div class="ph p1"></div></div>
+ <div class="col mid"><div class="rule"></div><div class="lab">/ 02</div><div class="ph"></div><div class="ov"></div><div class="txt"><h3>Trust</h3><p>A verified Match Score shows how closely the dish matched the video, with a photo of what arrived.</p></div></div>
+ <div class="col"><div class="rule"></div><div class="lab">/ 03</div><h3>Order</h3><p>One tap opens the restaurant's own ordering. No delivery fleet, no middleman.</p><div class="ph p3"></div></div>
+</div>
+<div class="one"><b><span class="dot"></span>In one line</b><span>ScrollBite is a local food video feed where you order the dish you just watched from the restaurant itself, with a verified score that it matches the video.</span></div>
+</div></body></html>
