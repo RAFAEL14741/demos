@@ -33,7 +33,7 @@ const plan = await p.evaluate(() => {
     if (!n.textContent.trim()) continue;
     const par = n.parentElement; if (!par || par.closest('svg') || ['SCRIPT', 'STYLE'].includes(par.tagName)) continue;
     const vis = getComputedStyle(par); if (vis.visibility === 'hidden' || vis.display === 'none') continue;
-    if (isDecoText(par) || !/[A-Za-z0-9$%]/.test(par.textContent)) { decoEls.add(par); continue; }
+    if (isDecoText(par) || (!/[A-Za-z0-9$%]/.test(par.textContent) && getComputedStyle(par).display !== 'inline')) { decoEls.add(par); continue; }
     let blk = par; while (blk !== root && getComputedStyle(blk).display === 'inline') blk = blk.parentElement;
     if (!groups.has(blk)) groups.set(blk, []); groups.get(blk).push(n);
   }
@@ -143,12 +143,17 @@ const plan = await p.evaluate(() => {
     const lhpx = big.lh === 'normal' ? null : parseFloat(big.lh);
     texts.set(+blk.dataset.li, {x: rect.l, y: rect.t, w: rect.r - rect.l, h: rect.b - rect.t, align: bcs.textAlign, runs, lhpx, chH: maxH, size: big.size});
   }
-  const outL = [];
+  const outL = []; const byLi = li => document.querySelector(`[data-li="${li}"]`);
+  const pend = new Map();
+  for (const nd of nodes) if (nd.text && texts.has(nd.li)) { const be = byLi(nd.li); pend.set(nd.li, nodes.filter(m => m.paint && m.li !== nd.li && be.contains(byLi(m.li))).map(m => m.li)); }
+  const waiting = new Set();
   for (const i of order) {
     const nd = nodes[i];
     if (nd.paint) outL.push(nd);
-    if (nd.text && texts.has(nd.li)) outL.push({kind: 'text', li: nd.li, ...texts.get(nd.li)});
+    if (nd.text && texts.has(nd.li)) { if (pend.get(nd.li).length) waiting.add(nd.li); else outL.push({kind: 'text', li: nd.li, ...texts.get(nd.li)}); }
+    for (const bl of [...waiting]) { const r = pend.get(bl).filter(x => x !== nd.li || !nd.paint); pend.set(bl, r); if (!r.length) { waiting.delete(bl); outL.push({kind: 'text', li: bl, ...texts.get(bl)}); } }
   }
+  for (const bl of waiting) outL.push({kind: 'text', li: bl, ...texts.get(bl)});
   return outL;
 });
 
