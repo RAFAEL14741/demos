@@ -4,11 +4,11 @@ d,num,sha,page,old=sys.argv[1:6]; DY=float(sys.argv[6]) if len(sys.argv)>6 else 
 plan=json.load(open(d+'/plan.json')); P=0.5
 base=f"https://raw.githubusercontent.com/RAFAEL14741/demos/{sha}/scrollbite-deck/layers/s{num}/"
 rgb=lambda c:{'red':round(c['r']/255,4),'green':round(c['g']/255,4),'blue':round(c['b']/255,4)}
-R=[{'deleteObject':{'objectId':old}}]
+R=[{'deleteObject':{'objectId':o}} for o in old.split(',')]
 def ep(x,y,w,h): return {'pageObjectId':page,'size':{'width':{'magnitude':round(w*P,2),'unit':'PT'},'height':{'magnitude':round(h*P,2),'unit':'PT'}},'transform':{'scaleX':1,'scaleY':1,'translateX':round(x*P,2),'translateY':round(y*P,2),'unit':'PT'}}
 k=0
 for l in plan:
-    k+=1; oid=f"sb{num}_{k:03d}"
+    k+=1; oid=f"sc{num}_{k:03d}"
     if l['kind']=='pagebg':
         R.append({'updatePageProperties':{'objectId':page,'pageProperties':{'pageBackgroundFill':{'solidFill':{'color':{'rgbColor':rgb(l['fill'])}}}},'fields':'pageBackgroundFill.solidFill.color'}})
     elif l['kind']=='pic':

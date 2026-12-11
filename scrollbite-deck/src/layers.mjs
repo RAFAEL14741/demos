@@ -67,7 +67,7 @@ const plan = await p.evaluate(() => {
       } else if (el === root && cs.backgroundImage === 'none' && !ps) {
         node.kind = 'pagebg'; node.fill = bg;
       } else {
-        node.kind = 'pic'; node.backdrop = cs.backdropFilter !== 'none'; node.keepText = decoEls.has(el); node.media = media;
+        node.kind = 'pic'; node.backdrop = cs.backdropFilter !== 'none'; node.keepText = decoEls.has(el) || ![...el.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()); node.media = media;
         node.rad = rad;
         let m = 0; if (cs.boxShadow !== 'none' || cs.filter.includes('drop-shadow')) m = 90;
         node.cx = Math.max(0, r.left - m); node.cy = Math.max(0, r.top - m);
@@ -77,7 +77,7 @@ const plan = await p.evaluate(() => {
     nodes.push(node);
   }
   // paint order via hit testing
-  const st = document.createElement('style'); st.textContent = '*{pointer-events:auto !important}'; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = '*{pointer-events:auto !important} *::before,*::after{pointer-events:none !important}'; document.head.appendChild(st);
   const idx = new Map(nodes.map((nd, i) => [nd.li, i]));
   const above = nodes.map(() => new Set());
   for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
@@ -105,7 +105,7 @@ const plan = await p.evaluate(() => {
   // text groups
   const texts = new Map();
   for (const [blk, tns] of groups) {
-    const bcs = getComputedStyle(blk); const runs = []; let rect = null; let lastTop = null; let lastBottom = null; let maxH = 0;
+    const bcs = getComputedStyle(blk); const runs = []; let rect = null; let lastTop = null; let lastBottom = null; let lastRight = 0; let maxH = 0;
     for (const tn of tns) {
       const pe = tn.parentElement; const cs = getComputedStyle(pe);
       const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
@@ -121,14 +121,17 @@ const plan = await p.evaluate(() => {
         if (!rr.length) continue;
         const q = rr[0];
         if (ch !== ' ' || q.width > 0.1) {
-          if (lastTop !== null && q.top > lastBottom - 2 && ch !== ' ') { // new line
+          const fs0 = parseFloat(cs.fontSize);
+          const prevCh = txt.length ? txt[txt.length - 1] : (runs.length ? runs[runs.length - 1].t.slice(-1) : '');
+          const nl = lastTop !== null && ch !== ' ' && (q.top > lastBottom - 2 || (q.left < lastRight - 0.5 * fs0 && q.top > lastTop + 0.25 * q.height));
+          if (nl) { // new line
             if (txt.endsWith(' ')) txt = txt.slice(0, -1);
             else if (!txt.length && runs.length && runs[runs.length - 1].t.endsWith(' ')) runs[runs.length - 1].t = runs[runs.length - 1].t.slice(0, -1);
             txt += '\n';
-          }
+          } else if (lastTop !== null && ch !== ' ' && q.left - lastRight > 0.25 * fs0 && prevCh && !/[ \n]/.test(prevCh)) txt += ' ';
           if (ch === ' ' && (txt.endsWith(' ') || txt.endsWith('\n') || (!txt && (!runs.length || /[ \n]$/.test(runs[runs.length - 1].t))))) continue;
           txt += tt === 'uppercase' ? ch.toUpperCase() : tt === 'lowercase' ? ch.toLowerCase() : ch;
-          if (ch !== ' ') { lastTop = q.top; lastBottom = q.bottom; maxH = Math.max(maxH, q.height);
+          if (ch !== ' ') { lastTop = q.top; lastBottom = q.bottom; lastRight = q.right; maxH = Math.max(maxH, q.height);
             rect = rect ? {l: Math.min(rect.l, q.left), t: Math.min(rect.t, q.top), r: Math.max(rect.r, q.right), b: Math.max(rect.b, q.bottom)} : {l: q.left, t: q.top, r: q.right, b: q.bottom}; }
         }
       }
@@ -158,6 +161,7 @@ for (const l of pics) {
     let st = document.getElementById('isost'); if (!st) { st = document.createElement('style'); st.id = 'isost'; document.head.appendChild(st); }
     const root = document.querySelector('.s');
     let css = `html,body{background:transparent !important} .s *{visibility:hidden !important} [data-iso],[data-behind]{visibility:visible !important} [data-iso] *{visibility:hidden !important}`;
+    if (l.media) css += ` [data-iso] *{visibility:visible !important}`;
     if (!l.keepText && !l.media) css += ` [data-iso]{-webkit-text-fill-color:transparent !important;text-shadow:none !important;-webkit-text-stroke-width:0 !important}`;
     css += ` [data-behind]{-webkit-text-fill-color:transparent !important;text-shadow:none !important}`;
     if (l.backdrop) {
