@@ -1,17 +1,17 @@
 <html><head><link rel="stylesheet" href="base.css"><style>
 .s{background:linear-gradient(90deg,#f6f5f1 0%,#ecebe6 100%);color:#0d0d0d}
 .nav{color:#0d0d0d}
-.nav .r{margin-left:auto;color:#0d0d0d}
+.nav .nr{margin-left:auto;color:#0d0d0d}
 /* stadium photo crop */
 .stad{position:absolute;left:830px;top:118px;width:1240px;height:844px;border-radius:422px 0 0 422px;overflow:hidden;box-shadow:-30px 30px 80px rgba(0,0,0,.25)}
 .stad .ph{position:absolute;inset:0;background:url(a/dump_rot.jpg) 30% 50%/cover;filter:saturate(.8) brightness(.75) contrast(1.12)}
 .stad .sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.45) 42%,rgba(0,0,0,.78) 70%)}
 .tab{position:absolute;left:818px;top:470px;width:24px;height:140px;border-radius:12px;background:var(--y);box-shadow:0 6px 20px rgba(0,0,0,.2)}
-h1{position:absolute;right:1160px;top:330px;text-align:right;font:800 66px/1.04 Jost;letter-spacing:-.005em;text-transform:uppercase;color:#141414;white-space:nowrap}
+h1{position:absolute;right:1160px;top:330px;text-align:right;font:300 70px/1.06 Outfit;letter-spacing:-.03em;color:#141414;white-space:nowrap}
 h1 mark{background:var(--y);color:#0d0d0d;padding:0 12px;margin-right:-12px}
 .sub{position:absolute;right:1240px;top:666px;width:520px;text-align:right;font:400 20px/1.5 Outfit;color:#444}
 .sub b{font-weight:500;color:#0d0d0d}
-.lbl{position:absolute;right:1160px;top:690px;font:500 15px Outfit;letter-spacing:.14em;text-transform:uppercase;color:#777}
+.lbl{position:absolute;right:1160px;top:690px;font:500 18px Outfit;letter-spacing:.14em;text-transform:uppercase;color:#555}
 /* phone */
 .phone{position:absolute;left:965px;top:96px;width:430px;height:888px;border-radius:70px;background:#0c0c0c;padding:13px;box-shadow:0 50px 100px rgba(0,0,0,.45),0 0 0 2px #2a2a2a inset,0 0 0 1px #000}
 .phone:before{content:"";position:absolute;right:-4px;top:230px;width:4px;height:110px;border-radius:0 3px 3px 0;background:#1b1b1b}
@@ -41,15 +41,15 @@ h1 mark{background:var(--y);color:#0d0d0d;padding:0 12px;margin-right:-12px}
 .home{position:absolute;left:50%;bottom:10px;width:130px;height:5px;margin-left:-65px;border-radius:3px;background:rgba(255,255,255,.7)}
 /* callouts */
 .co{position:absolute;left:1470px;width:370px;color:#fff}
-.co .k{font:500 15px Outfit;letter-spacing:.16em;color:var(--y)}
+.co .k{font:500 18px Outfit;letter-spacing:.16em;color:var(--y)}
 .co h3{margin-top:10px;font:500 32px/1.1 Outfit;letter-spacing:-.01em}
 .co p{margin-top:12px;font:300 21px/1.45 Outfit;color:rgba(255,255,255,.82)}
 svg.lines{position:absolute;inset:0;pointer-events:none}
-</style></head><body><div class="s">
+</style></head><body><div class="s nofix">
 <div class="stad"><div class="ph"></div><div class="sh"></div></div>
 <div class="tab"></div>
 
-<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span class="r">V. Solution &nbsp;·&nbsp; 10 / 20</span></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span class="nr">V. Solution<em>10 / 20</em></span></div>
 
 <h1>A shoppable feed:<br>full-screen<br>video, <mark>one tap</mark><br>to order.</h1>
 <div class="lbl">Sample screen. Not a real restaurant.</div>
@@ -85,4 +85,5 @@ svg.lines{position:absolute;inset:0;pointer-events:none}
 <div class="co" style="top:200px"><div class="k">01</div><h3>Always on screen</h3><p>Restaurant name, rating, price and distance sit on the video.</p></div>
 <div class="co" style="top:500px"><div class="k">02</div><h3>Slide-up order sheet</h3><p>Tap once and the dishes slide up over the clip.</p></div>
 <div class="co" style="top:740px"><div class="k">03</div><h3>Finish on their page</h3><p>The sheet hands you to the restaurant's own ordering: Toast, Square, a link, WhatsApp or a call.</p></div>
-</div></body></html>
+</div><script src="fix.js"></script>
+</body></html>

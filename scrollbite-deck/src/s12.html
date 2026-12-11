@@ -1,14 +1,14 @@
 <html><head><link rel="stylesheet" href="base.css"><style>
 .s{background:radial-gradient(ellipse at 30% 60%,#17170f 0%,#0a0a0a 55%,#060606 100%)}
 .frame{position:absolute;inset:26px;border:1px solid rgba(255,255,255,.16);border-radius:34px}
-h1{position:absolute;left:80px;top:118px;font:200 84px/1 Outfit;letter-spacing:-.03em}
-.h2{position:absolute;left:330px;top:206px;font:300 34px Outfit;color:#fff;letter-spacing:-.01em}
-.h2 em{font-style:normal;color:var(--y);font-weight:400}
+h1{position:absolute;left:80px;top:108px;font:300 72px/1 Outfit;letter-spacing:-.03em}
+.h2{position:absolute;left:80px;top:182px;font:300 72px/1 Outfit;color:var(--y);letter-spacing:-.03em}
+.h2 em{font-style:normal}
 svg.path{position:absolute;left:0;top:0}
 .node{position:absolute;width:108px;height:108px;margin:-54px 0 0 -54px;border-radius:50%;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.35);box-shadow:0 0 0 8px rgba(255,210,31,.06),0 0 60px 10px rgba(255,210,31,.22),0 20px 40px rgba(0,0,0,.6)}
 .node b{position:absolute;right:-6px;top:-6px;width:32px;height:32px;border-radius:50%;background:var(--y);color:#0d0d0d;font:600 16px Outfit;display:grid;place-items:center}
 .st{position:absolute;width:420px}
-.st h3{white-space:nowrap;font:200 54px/1 Outfit;letter-spacing:-.02em;display:flex;align-items:center;gap:16px}
+.st h3{white-space:nowrap;font:300 54px/1 Outfit;letter-spacing:-.02em;display:flex;align-items:center;gap:16px}
 .st h3:before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;flex:none}
 .st p{margin-top:8px;margin-left:28px;font:300 20px/1.4 Outfit;color:rgba(255,255,255,.72)}
 
@@ -21,7 +21,7 @@ svg.path{position:absolute;left:0;top:0}
 .ca{left:40px;top:110px;box-shadow:0 0 120px 10px rgba(255,210,31,.18),0 30px 60px rgba(0,0,0,.6)}
 .cb{left:390px;top:330px;box-shadow:0 0 120px 10px rgba(255,255,255,.07),0 30px 60px rgba(0,0,0,.6)}
 .vs{position:absolute;left:336px;top:350px;width:96px;height:96px;border-radius:50%;background:var(--y);color:#0d0d0d;display:grid;place-items:center;font:500 30px Outfit;letter-spacing:.02em;box-shadow:0 0 0 10px rgba(0,0,0,.55),0 0 50px rgba(255,210,31,.5);z-index:2}
-.lab{position:absolute;font:200 34px/1.1 Outfit;letter-spacing:-.01em}
+.lab{position:absolute;font:300 34px/1.1 Outfit;letter-spacing:-.01em}
 .lab b{font-weight:400;color:var(--y);margin-left:12px}
 .la{left:40px;top:460px}
 .lb{left:390px;top:676px}
@@ -34,7 +34,7 @@ svg.path{position:absolute;left:0;top:0}
 .soc b{color:#fff;font-weight:400}
 </style></head><body><div class="s">
 <div class="frame"></div>
-<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">V. Solution &nbsp;·&nbsp; 12 / 20</span></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span class="nr">V. Solution<em>12 / 20</em></span></div>
 
 <h1>Settle what to eat</h1>
 <div class="h2">with a <em>tournament.</em></div>
@@ -64,4 +64,5 @@ svg.path{position:absolute;left:0;top:0}
 </div>
 <div class="modes"><span>Solo</span><span>Table: scan a QR code</span><span>Group: friends join a room</span></div>
 <div class="soc"><b>Plus a social layer:</b> friend profiles, BiteWrapped recaps, group swipe rooms and leaderboards.</div>
-</div></body></html>
+</div><script src="fix.js"></script>
+</body></html>

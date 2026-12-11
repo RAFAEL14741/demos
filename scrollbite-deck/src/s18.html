@@ -2,18 +2,18 @@
 .s{background:#121212}
 .band{position:absolute;background:#080808}
 svg.ph{position:absolute;left:0;top:0}
-h1{position:absolute;left:80px;top:118px;font:800 72px/1 Jost;letter-spacing:.005em;text-transform:uppercase;color:#fff}
+h1{position:absolute;left:80px;top:118px;font:300 84px/1 Outfit;letter-spacing:-.03em;color:#fff}
 h1 span{color:var(--y)}
 .sub{position:absolute;left:84px;top:208px;width:90px;height:4px;background:var(--y)}
 .hd{position:absolute;top:258px;font:600 16px Jost;letter-spacing:.2em;text-transform:uppercase;color:var(--y)}
 .hd::after{content:"";display:block;width:34px;height:2px;background:rgba(255,255,255,.5);margin-top:10px}
-.row{position:absolute;left:80px;width:1250px;height:124px;display:grid;grid-template-columns:118px 350px 340px 1fr;align-items:center;border-top:1px solid rgba(255,255,255,.1)}
+.row{position:absolute;left:80px;width:1250px;height:124px;display:grid;grid-template-columns:118px 380px 360px 1fr;align-items:center;border-top:1px solid rgba(255,255,255,.1)}
 .row:last-of-type{border-bottom:1px solid rgba(255,255,255,.1)}
 .nc{position:relative;width:76px;height:76px;border-radius:50%;background:#fff;color:#0c0c0c;display:grid;place-items:center;font:800 30px Jost;box-shadow:0 0 0 7px #121212,0 0 0 9px rgba(255,255,255,.55)}
 .row:nth-child(odd) .nc{}
-.rk{font:700 27px/1.15 Jost;color:#fff;padding-right:20px}
-.wy{font:300 21px/1.4 Outfit;color:rgba(255,255,255,.75);padding-right:30px}
-.pl{font:400 21px/1.4 Outfit;color:#fff;white-space:nowrap;display:flex;gap:14px;align-items:flex-start}
+.rk{font:700 29px/1.15 Jost;color:#fff;padding-right:20px}
+.wy{font:300 23px/1.4 Outfit;color:#d6d6d6;padding-right:30px}
+.pl{font:400 23px/1.4 Outfit;color:#fff;max-width:330px;display:flex;gap:14px;align-items:flex-start}
 .pl::before{content:"";flex:none;width:16px;height:2px;background:var(--y);margin-top:14px}
 .by{position:absolute;right:80px;bottom:56px;font:800 italic 22px Jost;letter-spacing:.06em;color:#fff;text-transform:uppercase}
 </style></head><body><div class="s">
@@ -26,11 +26,11 @@ h1 span{color:var(--y)}
   </filter>
   <clipPath id="stripes"><rect transform="translate(1665 560) rotate(-45)" x="-120" y="-285" width="520" height="120" rx="60"/><rect transform="translate(1665 560) rotate(-45)" x="-270" y="-135" width="610" height="120" rx="60"/><rect transform="translate(1665 560) rotate(-45)" x="-420" y="15" width="710" height="120" rx="60"/><rect transform="translate(1665 560) rotate(-45)" x="-390" y="165" width="510" height="120" rx="60"/></clipPath>
  </defs>
- <g clip-path="url(#stripes)"><rect x="1300" y="0" width="620" height="1080" fill="#111"/><image href="a/vendor.jpg" x="1225" y="80" width="1000" height="900" preserveAspectRatio="xMidYMid slice" filter="url(#duo)"/></g>
+ <g clip-path="url(#stripes)"><rect x="1300" y="0" width="620" height="1080" fill="#111"/><image href="a/duo_vendor.jpg" x="1225" y="80" width="1000" height="900" preserveAspectRatio="xMidYMid slice"/></g>
  <line x1="1330" y1="1080" x2="1920" y2="490" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
  
 </svg>
-<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">V. Solution &nbsp;·&nbsp; 18 / 20</span></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span class="nr">V. Solution<em>18 / 20</em></span></div>
 <h1>Five risks, <span>each with a plan.</span></h1>
 <div class="sub"></div>
 <div class="hd" style="left:198px">Risk</div><div class="hd" style="left:548px">Why it matters</div><div class="hd" style="left:888px">Our plan</div>
@@ -41,4 +41,5 @@ h1 span{color:var(--y)}
 <div class="row" style="top:690px"><div class="nc">4</div><div class="rk">Order tracking leaks</div><div class="wy">Orders not credited to us</div><div class="pl">Unique links, codes, restaurant confirms</div></div>
 <div class="row" style="top:814px"><div class="nc">5</div><div class="rk">Weak creator videos</div><div class="wy">Poor videos hurt trust</div><div class="pl">Shot lists and review before posting</div></div>
 </div>
-</div></body></html>
+</div><script src="fix.js"></script>
+</body></html>

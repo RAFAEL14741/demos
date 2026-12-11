@@ -1,8 +1,8 @@
 <html><head><link rel="stylesheet" href="base.css"><style>
 .s{background:radial-gradient(ellipse 1300px 700px at 50% -10%,#1d1c17 0%,#0b0b0a 60%,#070707 100%)}
 .frame{position:absolute;inset:26px;border:1px solid rgba(255,255,255,.12);border-radius:34px}
-.nav{top:56px}
-h1{position:absolute;left:0;right:0;top:100px;text-align:center;font:200 104px/.98 Outfit;letter-spacing:-.025em;color:#fff}
+.nav{}
+h1{position:absolute;left:0;right:0;top:100px;text-align:center;font:300 104px/.98 Outfit;letter-spacing:-.025em;color:#fff}
 h1 span{display:block}
 h1 span+span{color:var(--y);margin-top:6px}
 .cols{position:absolute;left:80px;right:80px;top:362px;height:568px;display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:44px}
@@ -26,7 +26,7 @@ h1 span+span{color:var(--y);margin-top:6px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-right:12px;transform:translateY(-3px)}
 </style></head><body><div class="s">
 <div class="frame"></div>
-<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">I. Overview &nbsp;·&nbsp; 04 / 20</span></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span class="nr">I. Overview<em>04 / 20</em></span></div>
 <h1><span>Watch the dish. Trust the score.</span><span>Order in one tap.</span></h1>
 <div class="cols">
  <div class="col on"><div class="rule"></div><div class="lab">/ 01</div><h3>Watch</h3><p>A full-screen feed of 10 to 30 second videos from independent restaurants near you.</p><div class="ph p1"></div></div>
@@ -34,4 +34,5 @@ h1 span+span{color:var(--y);margin-top:6px}
  <div class="col"><div class="rule"></div><div class="lab">/ 03</div><h3>Order</h3><p>One tap opens the restaurant's own ordering. No delivery fleet, no middleman.</p><div class="ph p3"></div></div>
 </div>
 <div class="one"><b><span class="dot"></span>In one line</b><span>ScrollBite is a local food video feed where you order the dish you just watched from the restaurant itself, with a verified score that it matches the video.</span></div>
-</div></body></html>
+</div><script src="fix.js"></script>
+</body></html>

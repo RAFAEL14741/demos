@@ -1,90 +1,38 @@
 <html><head><link rel="stylesheet" href="base.css"><style>
-.s{background:#FFD21F;color:#111}
-/* paper mottling */
-.mott{position:absolute;inset:0;background:
- radial-gradient(ellipse 700px 420px at 1500px 140px,rgba(150,95,0,.22),transparent 70%),
- radial-gradient(ellipse 600px 500px at 1850px 900px,rgba(140,90,0,.18),transparent 70%),
- radial-gradient(ellipse 900px 600px at 300px 1000px,rgba(120,80,0,.25),transparent 70%),
- radial-gradient(ellipse 500px 300px at 1200px 600px,rgba(255,246,200,.35),transparent 70%)}
-.ph{position:absolute;background-size:cover;background-repeat:no-repeat;filter:grayscale(1) contrast(1.2) brightness(1.12);mix-blend-mode:multiply}
-
-.p1{left:-60px;top:-40px;width:1180px;height:900px;background-image:url(a/vendor.jpg);background-position:40% 30%;opacity:.3;
- -webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 45%,#000 30%,transparent 100%)}
-.p2{display:none}
-.p3{left:1240px;top:800px;width:700px;height:330px;background-image:url(a/dump_rot.jpg);background-position:50% 30%;opacity:.9;
- -webkit-mask-image:radial-gradient(ellipse 50% 50% at 45% 55%,#000 30%,transparent 100%)}
-.cart{position:absolute;left:90px;top:70px;width:850px;height:1008px;background:url(a/truck_cut.png) center/contain no-repeat;filter:url(#duo) drop-shadow(0 30px 40px rgba(60,35,0,.35))}
-/* map-like fine line texture (upper right) */
-.map{position:absolute;left:820px;top:40px;width:1100px;height:560px;opacity:.1;mix-blend-mode:multiply}
-.fog{position:absolute;inset:0;pointer-events:none}
-.grain{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.55}
-.edge{position:absolute;inset:0;box-shadow:inset 0 0 220px rgba(60,35,0,.35)}
-.frame{position:absolute;inset:26px;border:1px solid rgba(0,0,0,.22);border-radius:34px}
-.nav{color:#111;opacity:1}
-.logo i{background:#111;color:var(--y)}
-.ttl{position:absolute;left:900px;top:178px;width:940px}
-.ttl h1{font:400 222px/0.9 DMSerif;letter-spacing:-.01em;color:#0d0d0d;white-space:nowrap}
-.ttl h2{margin-top:20px;font:400 56px/1 DMSerif;letter-spacing:.04em;color:#0d0d0d;white-space:nowrap}
-.rule{height:2px;background:#0d0d0d;margin-top:30px}
-.info{display:grid;grid-template-columns:1.55fr 1.05fr .8fr;margin-top:0}
-.info > div{padding:22px 24px 0 0;border-right:1px solid rgba(0,0,0,.35);margin-right:24px}
-.info > div:last-child{border-right:0;margin-right:0}
-.info small{display:block;font:500 16px Outfit;letter-spacing:.18em;text-transform:uppercase;color:rgba(0,0,0,.72)}
-.info b{display:block;margin-top:12px;font:500 25px/1.25 Outfit;white-space:nowrap;color:#0d0d0d}
-.info span{display:block;margin-top:8px;font:300 21px/1.4 Outfit;color:#111}
-.tag{position:absolute;left:900px;top:745px;width:940px;display:flex;align-items:center;gap:22px}
-.tag em{font:400 italic 40px/1 DMSerif;color:#0d0d0d;white-space:nowrap}
-.tag i{flex:1;height:1px;background:rgba(0,0,0,.45)}
-.tag span{font:500 16px Outfit;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
-.ghost{position:absolute;left:62px;top:1040px;transform:rotate(-90deg);transform-origin:0 0;font:400 22px Outfit;letter-spacing:.9em;color:rgba(0,0,0,.55)}
-</style></head><body><div class="s">
-<div class="mott"></div>
-<svg class="map" viewBox="0 0 1100 560"><g fill="none" stroke="#000" stroke-width="1.2">
-<path d="M0 80 C140 40 260 120 380 70 S620 30 760 90 S980 60 1100 110"/>
-<path d="M0 170 C160 140 240 210 420 160 S660 130 800 190 S1000 160 1100 200"/>
-<path d="M60 0 C90 120 40 230 110 340 S90 480 140 560"/>
-<path d="M330 0 C300 110 380 200 340 320 S400 470 360 560"/>
-<path d="M620 0 C660 140 590 240 650 360 S610 480 660 560"/>
-<path d="M900 0 C870 130 940 230 900 350 S950 470 910 560"/>
-<path d="M0 300 C200 270 300 340 520 300 S820 280 1100 330" stroke-dasharray="6 6"/>
-<path d="M0 430 C220 400 360 470 560 430 S860 410 1100 450"/>
-<circle cx="760" cy="250" r="60"/><circle cx="760" cy="250" r="110" stroke-dasharray="3 7"/>
-</g></svg>
-<div class="ph p2"></div>
-<div class="ph p1"></div>
-<div class="ph p3"></div>
-<div class="cart"></div>
-<!-- clouds / smoke that blend the collage into the paper -->
-<svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.04 0.55 1 1"/><feFuncG type="table" tableValues="0.035 0.4 0.82 0.97"/><feFuncB type="table" tableValues="0.02 0.05 0.12 0.8"/></feComponentTransfer></filter></svg>
-<svg class="fog" viewBox="0 0 1920 1080" preserveAspectRatio="none">
-<defs>
-<filter id="cl" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".0022 .0042" numOctaves="6" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .975  0 0 0 0 .9  0 0 0 4.6 -1.75"/><feGaussianBlur stdDeviation="3.5"/></filter>
-<filter id="cl2" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".004 .007" numOctaves="6" seed="21"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .92  0 0 0 4.2 -1.3"/><feGaussianBlur stdDeviation="3"/></filter>
-<linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff"/></linearGradient>
-<mask id="mk"><rect width="1920" height="1080" fill="url(#mb)"/></mask>
-<radialGradient id="mb2" cx=".02" cy=".02" r=".38"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<radialGradient id="mb3" cx=".24" cy=".98" r=".3"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="mk3"><rect width="1920" height="1080" fill="url(#mb3)"/></mask>
-<mask id="mk2"><rect width="1920" height="1080" fill="url(#mb2)"/></mask>
-</defs>
-<rect width="1920" height="1080" filter="url(#cl)" mask="url(#mk)" opacity=".95"/>
-<rect width="1920" height="1080" filter="url(#cl)" mask="url(#mk2)" opacity=".8"/>
-<rect width="1920" height="1080" filter="url(#cl2)" mask="url(#mk3)"/>
-</svg>
-<svg class="grain" viewBox="0 0 1920 1080"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .1  0 0 0 .55 0"/></filter><rect width="1920" height="1080" filter="url(#gn)"/></svg>
-<div class="edge"></div>
-<div class="frame"></div>
-<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span style="margin-left:auto">Innovation Plan &nbsp;·&nbsp; 02 / 20</span></div>
-<div class="ghost">INNOVATION</div>
-<div class="ttl">
- <h1>ScrollBite</h1>
- <h2>INNOVATION PLAN</h2>
- <div class="rule"></div>
- <div class="info">
+.s{background:var(--y);color:#0d0d0d}
+.nav{color:#0d0d0d}
+.logo i{background:#0d0d0d;color:var(--y)}
+.half{position:absolute;left:1010px;top:0;width:1000px;height:1080px;border-radius:540px 0 0 540px;overflow:hidden;background:#0d0d0d}
+.half i{position:absolute;inset:0;background:url(a/dump_rot.jpg) 40% 50%/cover;filter:contrast(1.12) saturate(1.05) brightness(.98)}
+.half:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 30%)}
+.pill{position:absolute;left:992px;top:470px;width:36px;height:140px;border-radius:18px;background:#0d0d0d;box-shadow:0 0 0 10px var(--y)}
+.ring{position:absolute;left:960px;top:-30px;width:1140px;height:1140px;border-radius:50%;border:2px solid rgba(13,13,13,.9)}
+.eb{position:absolute;left:80px;top:190px;font:500 20px Outfit;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:18px}
+.eb:before{content:"";width:46px;height:2px;background:#0d0d0d}
+h1{position:absolute;left:72px;top:240px;font:300 224px/1 Outfit;letter-spacing:-.045em;color:#0d0d0d;white-space:nowrap}
+h2{position:absolute;left:84px;top:478px;font:500 44px/1 Outfit;letter-spacing:.14em;color:#0d0d0d;white-space:nowrap}
+.info{position:absolute;left:80px;top:580px;width:860px;display:grid;grid-template-columns:1.6fr 1fr;row-gap:34px;border-top:2px solid #0d0d0d;padding-top:28px}
+.info > div{padding-right:24px}
+.info small{display:block;font:500 18px Outfit;letter-spacing:.18em;text-transform:uppercase;color:rgba(0,0,0,.75)}
+.info b{display:block;margin-top:10px;font:500 28px/1.25 Outfit;white-space:nowrap}
+.info span{display:block;margin-top:6px;font:400 22px/1.4 Outfit}
+.tag{position:absolute;left:80px;top:922px;font:300 48px/1 Outfit;letter-spacing:-.02em}
+.chip{position:absolute;right:80px;bottom:70px;padding:16px 26px;border-radius:40px;background:rgba(13,13,13,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);color:#fff;font:500 20px Outfit;letter-spacing:.14em;text-transform:uppercase;display:flex;gap:14px;align-items:center}
+.chip:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--y)}
+</style></head><body><div class="s nofix">
+<div class="half"><i></i></div>
+<div class="ring"></div>
+<div class="pill"></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span class="nr" style="color:#fff;background:rgba(13,13,13,.72);padding:8px 10px 8px 22px;border-radius:40px;backdrop-filter:blur(10px)">Innovation Plan<em>02 / 20</em></span></div>
+<div class="eb">DECA Innovation Plan event.</div>
+<h1>ScrollBite</h1>
+<h2>INNOVATION PLAN</h2>
+<div class="info">
   <div><small>High school</small><b>Abraham Lincoln High School</b><span>3201 Ryan Avenue<br>Philadelphia, PA 19136</span></div>
   <div><small>Participant</small><b>Rafael [add last name]</b></div>
   <div><small>Date</small><b>[add event date]</b></div>
- </div>
 </div>
-<div class="tag"><span>DECA Innovation Plan event.</span><i></i><em>Watch it. Trust it. Order it.</em></div>
-<div style="position:absolute;left:432px;top:548px;width:190px;height:320px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);background:rgba(246,214,70,.92);border-radius:4px;z-index:3;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;box-shadow:inset 0 0 30px rgba(120,80,0,.25)"><div style="width:96px;height:96px;border-radius:50%;background:#0d0d0d;color:#FFD21F;font:600 58px Outfit;display:flex;align-items:center;justify-content:center">S</div><div style="font:600 22px Outfit;letter-spacing:.12em;color:#0d0d0d">SCROLLBITE</div></div>
-</div></body></html>
+<div class="tag">Watch it. Trust it. <b style="font-weight:500">Order it.</b></div>
+
+</div><script src="fix.js"></script>
+</body></html>

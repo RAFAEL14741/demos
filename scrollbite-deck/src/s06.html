@@ -1,41 +1,39 @@
 <html><head><link rel="stylesheet" href="base.css"><style>
 .s{background:var(--y);color:#0d0d0d}
-.nav{top:50px;color:#0d0d0d;opacity:1}
+.nav{color:#0d0d0d;opacity:1}
 .logo i{background:#0d0d0d;color:var(--y)}
 .menu{display:flex;gap:46px;margin-left:120px;font:400 15px Outfit;letter-spacing:.14em}
 .menu span{opacity:.6}
 .menu span.on{opacity:1}
-h1{position:absolute;left:80px;top:150px;font:500 94px/1 Outfit;letter-spacing:-.03em;color:#0d0d0d}
+h1{position:absolute;left:80px;top:140px;font:300 108px/1 Outfit;letter-spacing:-.03em;color:#0d0d0d}
 h1 span{display:block}
-h1 span+span{font-weight:200;padding-left:120px;margin-top:4px}
+h1 span+span{font-weight:300;padding-left:120px;margin-top:4px}
 .tri{position:absolute;width:0;height:0}
 .tri.k{right:96px;top:150px;border-top:36px solid #0d0d0d;border-left:36px solid transparent}
-.br{position:absolute;font:400 17px Outfit;letter-spacing:.02em;color:#0d0d0d}
+.br{position:absolute;font:500 20px Outfit;letter-spacing:.06em;text-transform:uppercase;color:#0d0d0d}
 /* bottom split */
-.panel{position:absolute;left:640px;top:500px;width:820px;height:580px;background:
+.panel{position:absolute;left:640px;top:440px;width:820px;height:640px;background:
  radial-gradient(ellipse 620px 420px at 100% 100%,rgba(255,210,31,.75),rgba(255,210,31,.18) 45%,rgba(255,210,31,0) 75%),
  linear-gradient(100deg,#0b0b0b 0%,#151309 55%,#3a2f05 100%)}
 .panel .tri{right:34px;top:34px;border-top:26px solid #fff;border-left:26px solid transparent}
-.big{position:absolute;left:50px;top:56px;font:300 252px/1 Outfit;letter-spacing:-.045em;color:#fff}
-.cap{position:absolute;left:62px;top:356px;width:640px;font:300 28px/1.4 Outfit;color:rgba(255,255,255,.92)}
+.big{position:absolute;left:50px;top:80px;font:300 252px/1 Outfit;letter-spacing:-.045em;color:#fff}
+.cap{position:absolute;left:62px;top:390px;width:640px;font:300 28px/1.4 Outfit;color:rgba(255,255,255,.92)}
 .cap b{font-weight:500;color:var(--y)}
 .ptag{position:absolute;left:62px;bottom:44px;font:400 17px Outfit;letter-spacing:.02em;color:rgba(255,255,255,.75)}
-.photo{position:absolute;left:1460px;top:500px;width:460px;height:580px;background:url(a/griddle.jpg) 38% 50%/cover;filter:saturate(.7) contrast(1.15) brightness(.72)}
-.facts{position:absolute;left:80px;top:530px;width:510px}
+.photo{position:absolute;left:1460px;top:440px;width:460px;height:640px;background:url(a/griddle.jpg) 38% 50%/cover;filter:saturate(.7) contrast(1.15) brightness(.88)}
+.facts{position:absolute;left:80px;top:440px;width:510px}
 .f{padding:20px 0 22px;border-top:1px solid rgba(0,0,0,.35)}
 .f:first-child{border-top:2px solid #0d0d0d}
-.f b{display:block;font:600 22px Outfit;letter-spacing:.01em}
+.f b{display:block;font:600 24px Outfit;letter-spacing:.01em}
 .f b i{font-style:normal;font-weight:300}
-.f span{display:block;margin-top:6px;font:300 19px/1.38 Outfit}
-.src{position:absolute;left:80px;top:1000px;width:520px;font:400 15px/1.4 Outfit;color:rgba(0,0,0,.75)}
+.f span{display:block;margin-top:8px;font:400 21px/1.4 Outfit}
+.src{position:absolute;left:80px;top:1000px;width:520px;font:400 18px/1.4 Outfit;color:rgba(0,0,0,.75)}
 </style></head><body><div class="s">
-<div class="nav"><div class="logo"><i>S</i>scrollbite</div>
- <div class="menu"><span>I</span><span class="on">II. Business Opportunity</span><span>III</span><span>IV</span><span>V</span><span>VI</span><span>VII</span></div>
- <span style="margin-left:auto">06 / 20 &nbsp;•••</span></div>
+<div class="nav"><div class="logo"><i>S</i>scrollbite</div><span class="nr">II. Business Opportunity<em>06 / 20</em></span></div>
 <h1><span>Start with one neighborhood,</span><span>not the whole country.</span></h1>
 <div class="tri k"></div>
-<div class="br" style="left:800px;top:440px">[Metro Philadelphia]</div>
-<div class="br" style="left:1220px;top:440px">[Pilot]</div>
+<div class="br" style="left:640px;top:400px">[Metro Philadelphia]</div>
+<div class="br" style="left:1460px;top:400px">[Pilot]</div>
 
 <div class="facts">
  <div class="f"><b><i>[</i> Pilot: 1 neighborhood <i>]</i></b><span>Fishtown or South Philly, where independents are dense and students visit.</span></div>
@@ -49,4 +47,5 @@ h1 span+span{font-weight:200;padding-left:120px;margin-top:4px}
  <div class="cap">active restaurants in metro Philly. <b>6,760</b> are independent; Year 3 needs <b>120</b>.</div>
 </div>
 <div class="photo"></div>
-</div></body></html>
+</div><script src="fix.js"></script>
+</body></html>
