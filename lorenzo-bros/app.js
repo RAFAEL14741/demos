@@ -127,23 +127,47 @@ const A = { e: [2.6, 1.2, 'start'], w: [-2.6, 1.2, 'end'], n: [0, -3, 'middle'],
 $('#map').innerHTML = '<defs><radialGradient id="mg"><stop offset="0" stop-color="#FFB45C" stop-opacity=".42"/><stop offset=".45" stop-color="#8A4A3A" stop-opacity=".22"/><stop offset="1" stop-color="#1B2B5C" stop-opacity=".3"/></radialGradient></defs>' + [50, 35, 20].map(r => `<circle class="r ${r === 50 ? 'r5' : ''}" r="${r}"/>`).join('') + [20, 35, 50].map(r => `<text class="mi" x="${(r - 1.2) * .707}" y="${(r - 1.2) * .707}" text-anchor="end">${r} mi</text>`).join('') + T.map(([n, x, y, j, a]) => `<circle cx="${x}" cy="${-y}" r="${j ? 1.55 : .8}" fill="${j ? '#FFC27D' : '#A3ADC4'}"/>${j ? `<circle cx="${x}" cy="${-y}" r="3.4" fill="#FFB45C" opacity=".28"/>` : ''}<text x="${x + A[a][0]}" y="${-y + A[a][1]}" text-anchor="${A[a][2]}">${n}</text>`).join('');
 
 /* ---------- estimate ---------- */
-const dlg = $('#dlg'), val = s => $(s).value.trim();
-const SVC = ['Kitchen', 'Bathroom', 'Painting', 'Floors', 'Counters', 'Plumbing', 'Electrical', 'Windows', 'Decks', 'Brick and masonry', 'Steps and walkway', 'Something else'];
-const MAP = { kitchen: 'Kitchen', bath: 'Bathroom', living: 'Windows', bed: 'Painting', plumb: 'Plumbing', elec: 'Electrical', deck: 'Decks', walk: 'Steps and walkway' };
-const pick = new Set();
+const dlg = $('#dlg'), qb = $('#q-body');
+const SVC = [['kitchen', 'Kitchen'], ['bath', 'Bathroom'], ['paint', 'Painting'], ['floor', 'Floors'], ['stone', 'Counters'], ['plumb', 'Plumbing'], ['light', 'Electrical'], ['window', 'Windows'], ['deck', 'Decks'], ['brick', 'Brick and masonry'], ['walk', 'Steps and walkway'], ['other', 'Something else']];
+const MAP = { kitchen: 'kitchen', bath: 'bath', living: 'window', bed: 'paint', plumb: 'plumb', elec: 'light', deck: 'deck', walk: 'walk' }, TMAP = { paint: 'paint', floor: 'floor', stone: 'stone', brick: 'brick', window: 'window' };
+const Q = [
+  { id: 'size', h: 'How big is the job?', a: [['A small fix', 'A leak, a few boards, one wall'], ['One room', ''], ['A few rooms', ''], ['The whole house', '']] },
+  { id: 'when', h: 'When do you want it done?', a: [['As soon as possible', ''], ['Within a month', ''], ['In 1 to 3 months', ''], ['Just getting prices', '']] },
+  { id: 'own', h: 'Is it your place?', a: [['I own it', ''], ['I rent it', 'We may need to talk to the owner'], ['It is a business', '']] }];
+const AN = { svc: new Set() }; let step = 0;
+const STEPS = ['svc', ...Q.map(q => q.id), 'zip', 'you', 'done'];
+const label = id => SVC.find(s => s[0] === id)[1];
 function text() {
-  const l = SVC.filter(s => pick.has(s)), m = val('#f-more'), n = val('#f-name'), ph = val('#f-phone'), t = val('#f-town'), w = $('[name=when]:checked');
-  return ['Hello Lorenzo & Bros,', '', l.length ? 'I would like a free estimate for:' : 'I would like a free estimate.', ...l.map(s => `• ${s}${s === 'Kitchen' && S.look ? ` (${S.look})` : ''}`),
-    ...(m ? ['', `Details: ${m}`] : []), '', ...(t ? [`Location: ${t}`] : []), ...(w ? [`Timing: ${w.value}`] : []), ...(ph ? [`Phone: ${ph}`] : []), '', 'Thank you,', n || ''].join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const l = SVC.filter(s => AN.svc.has(s[0])).map(s => `• ${s[1]}${s[0] === 'kitchen' && S.look ? ` (${S.look})` : ''}`);
+  return ['Hello Lorenzo & Bros,', '', 'I would like a free estimate for:', ...l, '', `Size: ${AN.size || '-'}`, `Timing: ${AN.when || '-'}`, `Property: ${AN.own || '-'}`, `ZIP: ${AN.zip || '-'}`, '', 'Thank you,', AN.name || '', AN.phone || '', AN.email || ''].join('\n').trim();
 }
-const mail = () => { const t = text(); $('#prev').textContent = t; $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent('Free estimate request' + (val('#f-town') ? ' – ' + val('#f-town') : ''))}&body=${encodeURIComponent(t)}`; }, NOTE = $('#note').textContent;
-const chips = () => { $('#svc').innerHTML = SVC.map(s => `<button type="button" aria-pressed="${pick.has(s)}">${s}</button>`).join(''); const k = pick.has('Kitchen') && S.look; $('#look').hidden = !k; if (k) $('#look').innerHTML = `Kitchen look you picked: <b>${S.look}</b>`; mail(); };
-$('#svc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.textContent; pick.has(s) ? pick.delete(s) : pick.add(s); chips(); });
-const openDlg = () => { S.done.forEach(id => MAP[id] && pick.add(MAP[id])); S.extra.forEach(t => SVC.includes(t) && pick.add(t)); chips(); $('#note').textContent = NOTE; dlg.showModal(); $('#dlg-h').focus(); dlg.scrollTop = 0; };
+function show(focus = true) {
+  const s = STEPS[step], n = STEPS.length - 1; $('#q-count').textContent = s === 'done' ? 'All set' : `Step ${step + 1} of ${n}`; $('#q-fill').style.width = `${Math.min(1, (step + (s === 'done' ? 0 : .35)) / n) * 100}%`;
+  $('.q-back').hidden = step === 0 || s === 'done'; let html = '';
+  if (s === 'svc') html = `<h3 tabindex="-1">What can we help with?</h3><p class="q-sub">Pick everything you need.</p><div class="cards">${SVC.map(([id, t]) => `<button type="button" class="card" data-s="${id}" aria-pressed="${AN.svc.has(id)}" style="background-image:url(img/q-${id}.webp)"><span>${t}</span></button>`).join('')}</div><div class="q-foot"><button type="button" class="next" data-next ${AN.svc.size ? '' : 'disabled'}>Continue</button></div>`;
+  const q = Q.find(x => x.id === s);
+  if (q) html = `<h3 tabindex="-1">${q.h}</h3><p class="q-sub">Tap one.</p><div class="opts">${q.a.map(([t, sm]) => `<button type="button" class="ans" data-a="${t}" aria-pressed="${AN[s] === t}"><span>${t}${sm ? `<small>${sm}</small>` : ''}</span></button>`).join('')}</div>`;
+  if (s === 'zip') html = `<h3 tabindex="-1">Where is the job?</h3><p class="q-sub">We work in Philadelphia and 50 miles around.</p><div class="fields"><label>ZIP code<input class="zip" id="q-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="19120" value="${AN.zip || ''}"></label></div><div class="q-foot"><button type="button" class="next" data-next ${/^\d{5}$/.test(AN.zip || '') ? '' : 'disabled'}>Continue</button></div>`;
+  if (s === 'you') html = `<h3 tabindex="-1">Where should we send your estimate?</h3><p class="q-sub">Last step. We only use this to reach you about this job.</p><div class="fields"><label>Your name<input id="q-name" autocomplete="name" value="${AN.name || ''}"></label><label>Phone<input id="q-phone" type="tel" inputmode="tel" autocomplete="tel" value="${AN.phone || ''}"></label><label>Email <em>Optional</em><input id="q-email" type="email" autocomplete="email" value="${AN.email || ''}"></label></div><div class="q-foot"><button type="button" class="next" data-next ${AN.name && (AN.phone || '').replace(/\D/g, '').length >= 10 ? '' : 'disabled'}>Get my free estimate</button></div>`;
+  if (s === 'done') html = `<div class="done-mark"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 tabindex="-1">Thanks, ${(AN.name || '').split(' ')[0]}. One tap to send it.</h3><p class="q-sub">Here is your request.</p><ul class="sum"><li><span>Job</span><b>${SVC.filter(x => AN.svc.has(x[0])).map(x => x[1]).join(', ')}</b></li>${S.look && AN.svc.has('kitchen') ? `<li><span>Kitchen look</span><b>${S.look}</b></li>` : ''}<li><span>Size</span><b>${AN.size}</b></li><li><span>When</span><b>${AN.when}</b></li><li><span>ZIP</span><b>${AN.zip}</b></li></ul><div class="q-foot"><a class="next" id="send-ig" href="https://ig.me/m/lorenzobrosllc" target="_blank" rel="noopener">Send on Instagram</a><a class="next ghost" id="send-mail" href="mailto:${MAIL}?subject=${encodeURIComponent('Free estimate request - ' + AN.zip)}&body=${encodeURIComponent(text())}">Send by email</a><p class="note" id="note" role="status">On Instagram we copy your request, you paste it in the chat.</p></div>`;
+  qb.innerHTML = `<div class="q-in">${html}</div>`; qb.firstChild.style.display = 'contents'; qb.scrollTop = 0; if (focus) $('h3', qb).focus({ preventScroll: true });
+}
+const go = d => { step = Math.max(0, Math.min(STEPS.length - 1, step + d)); show(); };
+qb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const s = STEPS[step];
+  if (b.dataset.s) { const id = b.dataset.s; AN.svc.has(id) ? AN.svc.delete(id) : AN.svc.add(id); b.setAttribute('aria-pressed', AN.svc.has(id)); $('[data-next]', qb).disabled = !AN.svc.size; }
+  if (b.dataset.a) { AN[s] = b.dataset.a; $$('.ans', qb).forEach(x => x.setAttribute('aria-pressed', x === b)); setTimeout(() => go(1), calm ? 0 : 260); }
+  if ('next' in b.dataset) go(1); });
+qb.addEventListener('input', e => { const t = e.target, nx = $('[data-next]', qb);
+  if (t.id === 'q-zip') { t.value = t.value.replace(/\D/g, ''); AN.zip = t.value; nx.disabled = !/^\d{5}$/.test(AN.zip); }
+  if (t.id === 'q-name' || t.id === 'q-phone' || t.id === 'q-email') { AN[t.id.slice(2)] = t.value.trim(); nx.disabled = !(AN.name && (AN.phone || '').replace(/\D/g, '').length >= 10); } });
+qb.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const nx = $('[data-next]', qb); if (nx && !nx.disabled) { e.preventDefault(); nx.click(); } } });
+$('.q-back').onclick = () => go(-1); $('[data-close]', dlg).onclick = () => dlg.close();
+const openDlg = () => { S.done.forEach(id => MAP[id] && AN.svc.add(MAP[id])); S.extra.forEach(t => { const x = SVC.find(s => s[1] === t || (t === 'Decks' && s[0] === 'deck')); x && AN.svc.add(x[0]); });
+  if (STEPS[step] === 'done') step = 0; show(false); dlg.showModal(); $('h3', qb).focus({ preventScroll: true }); };
+qb.addEventListener('click', e => { if (!e.target.closest('#send-ig')) return; const t = text(), ok = () => $('#note').textContent = 'Request copied. Paste it in the Instagram chat that just opened.';
+  const old = () => { const a = document.createElement('textarea'); a.value = t; dlg.append(a); a.select(); let y = false; try { y = document.execCommand('copy'); } catch { } a.remove(); y ? ok() : $('#note').textContent = 'Could not copy here. Use Send by email instead.'; };
+  navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old(); });
 document.addEventListener('click', e => { if (e.target.closest('[data-open]')) openDlg(); });
 new IntersectionObserver(([e]) => e.isIntersecting && $('#end').classList.add('on'), { threshold: .3 }).observe($('#end'));
-dlg.addEventListener('input', mail); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-$('#send-ig').onclick = () => { const t = text(), ok = () => $('#note').textContent = 'Message copied. Paste it in the Instagram chat that just opened.';
-  const old = () => { const a = document.createElement('textarea'); a.value = t; dlg.append(a); a.select(); let y = false; try { y = document.execCommand('copy'); } catch { } a.remove(); y ? ok() : $('#note').textContent = 'Could not copy on this browser. Use the email link instead.'; };
-  navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old(); };
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 })();
