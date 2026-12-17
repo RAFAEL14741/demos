@@ -9,26 +9,27 @@ const SIZES = [
   { id: 'large', name: 'Large', n: 12, price: 60 }, { id: 'deluxe', name: 'Deluxe', n: 18, price: 90 },
   { id: 'custom', name: 'Custom', n: 24, label: '20+', price: 100, from: true }];
 const COLORS = [['red', 'Red'], ['burgundy', 'Burgundy'], ['babypink', 'Baby pink'], ['peach', 'Peach'], ['yellow', 'Yellow'], ['green', 'Green'], ['babyblue', 'Baby blue'], ['royalblue', 'Royal blue'], ['lightpurple', 'Light purple'], ['darkpurple', 'Dark purple'], ['white', 'White']];
-const WRAPS = [['blush', 'Blush'], ['white', 'White'], ['burgundy', 'Burgundy'], ['black', 'Black']];
+const WRAPS = [['blush', 'Blush'], ['white', 'White'], ['burgundy', 'Burgundy'], ['red', 'Red'], ['black', 'Black'], ['special', 'Special print']];
 const BOWS = [['burgundy', 'Burgundy'], ['red', 'Red'], ['babypink', 'Baby pink'], ['white', 'White'], ['royalblue', 'Royal blue'], ['black', 'Black']];
 const EXTRAS = [['diamonds', 'Diamonds in the roses', 5, 'crystal'], ['butterflies', 'Gold butterflies', 3, 'butterfly'], ['bear', 'Mini teddy bear', 8, 'bear'], ['card', 'Card with your message', 2, 'card'], ['box', 'Premium gift box', 6, 'giftbox']];
 const BASKETS = [['Small', '5+ items', 35], ['Medium', '5 to 7 items', 50], ['Large', '8 to 10 items', 75], ['Deluxe', '10+ items', 100]];
-const STEPS = [['size', 'Size', 'rose-red-0'], ['roses', 'Colors', 'rose-babypink-1'], ['wrap', 'Wrap', 'wrap-blush-front'], ['bow', 'Ribbon', 'bow-burgundy'], ['extras', 'Extras', 'bear']];
+const INSIDE = ['Ribbon roses', 'Teddy bear', 'Candle', 'Chocolates', 'Snacks', 'Perfume or cologne', 'Tumbler', 'Balloon'];
+const STEPS = [['size', 'Size', 'rose-red-0'], ['roses', 'Colors', 'rose-babypink-1'], ['wrap', 'Wrap', 'wrap-blush-thumb'], ['bow', 'Ribbon', 'bow-burgundy'], ['extras', 'Extras', 'bear']];
 const nm = (l, id) => l.find(x => x[0] === id)[1];
 
 const S = { step: 'size', size: 'large', colors: ['burgundy', 'babypink', 'red'], brush: 'red', paint: {}, wrap: 'blush', bow: 'burgundy', ex: {}, msg: '' };
-let basket = 2, orderKind = 'bouquet';
+const inside = new Set(); let basket = 2, orderKind = 'bouquet';
 const size = () => SIZES.find(s => s.id === S.size);
 const total = () => size().price + EXTRAS.reduce((t, e) => t + (S.ex[e[0]] ? e[2] : 0), 0);
 const src = n => `img/${n}.webp`;
 
 /* ---------- where each rose sits. Units are pixels of the wrap picture (1503 x 1868) ---------- */
 const LAY = {
-  5: { d: 420, scale: .78, rows: [[3, 500, 318, 46], [2, 760, 330, -10]] },
-  8: { d: 372, scale: .86, rows: [[2, 360, 270, 12], [3, 565, 290, 0], [3, 790, 256, -70]] },
-  12: { d: 345, scale: .93, rows: [[3, 345, 250, 44], [5, 575, 206, -22], [4, 790, 226, -84]] },
-  18: { d: 310, scale: 1, rows: [[3, 265, 222, 40], [5, 430, 212, 40], [6, 632, 178, -58], [4, 815, 208, -82]] },
-  24: { d: 284, scale: 1.02, rows: [[4, 235, 200, 46], [5, 380, 210, 44], [6, 540, 190, -10], [5, 705, 190, -70], [4, 845, 184, -80]] }
+  5: { d: 420, scale: .74, rows: [[3, 500, 318, 46], [2, 760, 330, -10]] },
+  8: { d: 372, scale: .8, rows: [[2, 360, 270, 12], [3, 565, 290, 0], [3, 790, 256, -70]] },
+  12: { d: 345, scale: .85, rows: [[3, 345, 250, 44], [5, 575, 206, -22], [4, 790, 226, -84]] },
+  18: { d: 310, scale: .89, rows: [[3, 265, 222, 40], [5, 430, 212, 40], [6, 632, 178, -58], [4, 815, 208, -82]] },
+  24: { d: 284, scale: .91, rows: [[4, 235, 200, 46], [5, 380, 210, 44], [6, 540, 190, -10], [5, 705, 190, -70], [4, 845, 184, -80]] }
 };
 const CY = [.495, .489, .452, .409], CX = [.499, .449, .564, .463];
 function spots(n) {
@@ -66,7 +67,7 @@ function recolor(idx) {
     const swap = () => { if (b.dataset.want !== next) return; im.src = next; if (!calm) gsap.fromTo(b.firstChild, { scale: .72 }, { scale: 1, duration: .5, ease: 'back.out(2.2)' }); };
     const pre = new Image(); pre.onload = pre.onerror = () => setTimeout(swap, calm || idx !== undefined ? 0 : i * 28); pre.src = next; });
 }
-function drawWrap(pop) { $('.s-back').src = src(`wrap-${S.wrap}-back`); $('.s-front').src = src(`wrap-${S.wrap}-front`); if (pop && !calm) gsap.fromTo(stage, { rotation: -1.6 }, { rotation: 0, duration: .9, ease: 'elastic.out(1,.45)' }); }
+function drawWrap(pop) { $('.s-back').src = src(`wrap-${S.wrap}-back`); $('.s-front').src = src(`wrap-${S.wrap}-front`); $('.s-fan').src = src(`wrap-${S.wrap}-fan`); if (pop && !calm) gsap.fromTo(stage, { rotation: -1.6 }, { rotation: 0, duration: .9, ease: 'elastic.out(1,.45)' }); }
 function drawBow(pop) { const b = $('.s-bow'); b.src = src('bow-' + S.bow); if (pop && !calm) gsap.fromTo(b, { scale: .6, rotation: -6 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2)' }); }
 function drawBreath() {
   breath.innerHTML = [[215, 470, 40, 1], [395, 250, 62, 1], [1290, 470, 40, -1], [1110, 250, 62, -1], [750, 150, 78, 1]].map(([x, y, r, f]) => `<img src="${src('breath')}" alt="" style="width:25%;left:${x / 15.03}%;top:${y / 19.6}%;transform:translate(-50%,-50%) scaleX(${f}) rotate(${r}deg)">`).join('');
@@ -90,7 +91,7 @@ steps.innerHTML = STEPS.map(([id, t, im]) => `<button type="button" class="step"
 const P = {
   size: () => `<h3>How many roses?</h3><p class="hint">${size().from ? 'Over 20 roses starts at $100.' : 'That works out to $5 a rose.'}</p><div class="sizes" role="radiogroup" aria-label="Size">${SIZES.map(s => `<button type="button" class="size" role="radio" aria-checked="${s.id === S.size}" data-size="${s.id}"><b>${s.label ? '20<small>+</small>' : s.n}</b><span>${s.name}</span><span>${s.from ? 'from ' : ''}$${s.price}</span></button>`).join('')}</div>`,
   roses: () => `<h3>Pick your colors</h3><p class="hint">Mix up to three. Tap any rose to paint it ${nm(COLORS, S.brush).toLowerCase()}.</p><div class="sw">${COLORS.map(([c, t], i) => `<button type="button" data-c="${c}" aria-pressed="${S.colors.includes(c)}"><i><img src="${src(`rose-${c}-${i % 4}`)}" alt=""></i>${t}</button>`).join('')}</div>`,
-  wrap: () => `<h3>Choose the wrap</h3><p class="hint">Most wraps come with gold trim.</p><div class="sw big" role="radiogroup" aria-label="Wrap">${WRAPS.map(([c, t]) => `<button type="button" role="radio" data-w="${c}" aria-checked="${c === S.wrap}"><i><img src="${src(`wrap-${c}-back`)}" alt=""></i>${t}</button>`).join('')}</div><p class="more">Want another color? Say it in your message.</p>`,
+  wrap: () => `<h3>Choose the wrap</h3><p class="hint">${S.wrap === 'special' ? 'Shown plain. We\'ll send photos of the prints.' : '<b>We do printed wraps too.</b> Just pick Special print.'}</p><div class="sw mid" role="radiogroup" aria-label="Wrap">${WRAPS.map(([c, t]) => `<button type="button" role="radio" data-w="${c}" aria-checked="${c === S.wrap}"><i><img src="${src(`wrap-${c}-thumb`)}" alt=""></i>${t}</button>`).join('')}</div><p class="more">Want another color? Just ask when you send your order.</p>`,
   bow: () => `<h3>Tie it with a bow</h3><p class="hint">Pick the ribbon color.</p><div class="sw mid" role="radiogroup" aria-label="Ribbon">${BOWS.map(([c, t]) => `<button type="button" role="radio" data-b="${c}" aria-checked="${c === S.bow}"><i><img src="${src('bow-' + c)}" alt=""></i>${t}</button>`).join('')}</div>`,
   extras: () => `<h3>Add something extra</h3><p class="hint">Optional, and it shows up right away.</p><div class="ex">${EXTRAS.map(([id, t, p, im]) => `<label><i><img src="${src(im)}" alt=""></i><span>${t}</span><span>+$${p}</span><input type="checkbox" data-e="${id}" ${S.ex[id] ? 'checked' : ''}></label>${id === 'card' && S.ex.card ? `<input class="msg" id="msg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${S.msg.replace(/"/g, '&quot;')}">` : ''}`).join('')}</div><p class="more">Extra ribbon and special accents start at $3. Just ask.</p>`
 };
@@ -122,17 +123,21 @@ const drawB = f => { bs.innerHTML = BASKETS.map(([n, i, p], k) => `<button type=
 drawB();
 bs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; basket = +b.dataset.k; drawB(true); gsap.to('.basket-img', { scale: [.8, .88, .95, 1.02][basket], duration: calm ? 0 : .7, ease: 'back.out(1.6)' }); });
 
+const chips = $('#chips');
+chips.innerHTML = INSIDE.map(t => `<button type="button" aria-pressed="false">${t}</button>`).join('');
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = b.textContent, on = !inside.has(t); on ? inside.add(t) : inside.delete(t); b.setAttribute('aria-pressed', on); });
+
 /* ---------- order ---------- */
 const dlg = $('#dlg');
 function mix() { const c = {}; for (let i = 0; i < size().n; i++) { const k = colorAt(i); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]); }
 function lines() {
-  if (orderKind === 'basket') { const [n, i, p] = BASKETS[basket]; return [[`${n} gift basket, ${i}`, '$' + p]]; }
+  if (orderKind === 'basket') { const [n, i, p] = BASKETS[basket]; return [[`${n} gift basket, ${i}`, '$' + p], ...(inside.size ? [[`Inside: ${[...inside].join(', ').toLowerCase()}`, '']] : [])]; }
   const s = size(), cols = s.from ? S.colors.map(c => nm(COLORS, c)).join(', ') : mix().map(([c, n]) => `${n} ${nm(COLORS, c).toLowerCase()}`).join(', ');
-  return [[`${s.name} bouquet, ${s.label || s.n} roses`, `${s.from ? 'from ' : ''}$${s.price}`], [`Colors: ${cols}`, ''], [`${nm(WRAPS, S.wrap)} wrap, ${nm(BOWS, S.bow).toLowerCase()} bow`, ''],
+  return [[`${s.name} bouquet, ${s.label || s.n} roses`, `${s.from ? 'from ' : ''}$${s.price}`], [`Colors: ${cols}`, ''], [S.wrap === 'special' ? `Special print wrap, ${nm(BOWS, S.bow).toLowerCase()} bow. Can you send me photos of the prints and the price?` : `${nm(WRAPS, S.wrap)} wrap, ${nm(BOWS, S.bow).toLowerCase()} bow`, ''],
     ...EXTRAS.filter(e => S.ex[e[0]]).map(e => [e[1] + (e[0] === 'card' && S.msg ? `: "${S.msg}"` : ''), '+$' + e[2]])];
 }
 const sum = () => orderKind === 'basket' ? '$' + BASKETS[basket][2] : `${size().from ? 'from ' : ''}$${total()}`;
-function text() { const n = $('#f-name').value.trim(), d = $('#f-date').value; return `Hi! I'd like to order:\n${lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`).join('\n')}\nTotal: ${sum()}${d ? `\nNeeded by: ${new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : ''}${n ? `\nName: ${n}` : ''}`; }
+function text() { const n = $('#f-name').value.trim(), d = $('#f-date').value; return `Hi! I'd like to order:\n${lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`).join('\n')}\nTotal: ${sum()}${d ? `\nNeeded by: ${new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : ''}\nPickup or delivery: ${$('[name=get]:checked').value}${n ? `\nName: ${n}` : ''}`; }
 const mail = () => $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`;
 const NOTE = $('#dlg-note').textContent;
 function open(kind) {
@@ -140,7 +145,7 @@ function open(kind) {
   $('#dlg-total').innerHTML = sum().replace('$', '<i class="cur">$</i>'); $('#dlg-note').textContent = NOTE; const t = new Date(); $('#f-date').min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; mail(); dlg.showModal();
 }
 $('#order').onclick = $('#bar-order').onclick = () => open('bouquet'); $('#order-basket').onclick = () => open('basket');
-$('#f-name').oninput = $('#f-date').oninput = mail;
+$('#f-name').oninput = $('#f-date').oninput = mail; $$('[name=get]').forEach(r => r.onchange = mail);
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 $('#send-ig').onclick = () => {
   const t = text();
@@ -155,8 +160,8 @@ $('#t-price').innerHTML = $('#bar-price').innerHTML = `<i class="cur">$</i>${tot
 COLORS.forEach(([c]) => { if (!S.colors.includes(c)) requestIdleCallback ? requestIdleCallback(() => { for (let v = 0; v < 4; v++) new Image().src = src(`rose-${c}-${v}`); }) : 0; });
 
 const small = innerWidth < 781;
-const spot = [[7, 20, 92, 0], [23, 9, 62, 3], [78, 12, 100, 4], [91, 34, 70, 1], [15, 52, 74, 6], [84, 60, 58, 7], [31, 78, 66, 9]], front = [[31, 88, 130, 2], [66, 78, 110, 10], [95, 8, 150, 11]];
-[[spot, '.petals:not(.petals-front)', 0], [front, '.petals-front', 1]].forEach(([l, sel, f]) => { $(sel).innerHTML = l.map(([x, y, w, k], i) => `<span data-d="${f ? 1.8 : .5 + (i % 3) * .3}" style="left:${x}%;top:${y}%;width:${small ? w * .55 : w}px;${f ? 'filter:blur(3px)' : ''}"><img src="${src('petal-' + k)}" alt="" style="rotate:${i * 47}deg"></span>`).join(''); });
+const spot = [[7, 20, 92, 0], [23, 9, 62, 3], [78, 12, 100, 4], [91, 34, 70, 1], [15, 52, 74, 6], [77, 50, 58, 7], [31, 78, 66, 9]], front = [[31, 88, 130, 2], [66, 78, 110, 10], [95, 8, 150, 11]];
+[[spot, '.petals:not(.petals-front)', 0], [front, '.petals-front', 1]].forEach(([l, sel, f]) => { $(sel).innerHTML = l.filter(([, y]) => !small || y < 58).map(([x, y, w, k], i) => `<span data-d="${f ? 1.8 : .5 + (i % 3) * .3}" style="left:${x}%;top:${y}%;width:${small ? w * .55 : w}px;${f ? 'filter:blur(3px)' : ''}"><img src="${src('petal-' + k)}" alt="" style="rotate:${i * 47}deg"></span>`).join(''); });
 
 if (!calm) {
   gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
