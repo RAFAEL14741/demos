@@ -13,12 +13,11 @@ const WRAPS = [['blush', 'Blush'], ['white', 'White'], ['burgundy', 'Burgundy'],
 const BOWS = [['burgundy', 'Burgundy'], ['red', 'Red'], ['babypink', 'Baby pink'], ['white', 'White'], ['royalblue', 'Royal blue'], ['black', 'Black']];
 const EXTRAS = [['diamonds', 'Diamonds in the roses', 5, 'crystal'], ['butterflies', 'Gold butterflies', 3, 'butterfly'], ['bear', 'Mini teddy bear', 8, 'bear'], ['card', 'Card with your message', 2, 'card'], ['box', 'Premium gift box', 6, 'giftbox']];
 const BASKETS = [['Small', '5+ items', 35], ['Medium', '5 to 7 items', 50], ['Large', '8 to 10 items', 75], ['Deluxe', '10+ items', 100]];
-const INSIDE = ['Ribbon roses', 'Teddy bear', 'Candle', 'Chocolates', 'Snacks', 'Perfume or cologne', 'Tumbler', 'Balloon'];
 const STEPS = [['size', 'Size', 'rose-red-0'], ['roses', 'Colors', 'rose-babypink-1'], ['wrap', 'Wrap', 'wrap-blush-thumb'], ['bow', 'Ribbon', 'bow-burgundy'], ['extras', 'Extras', 'bear']];
 const nm = (l, id) => l.find(x => x[0] === id)[1];
 
 const S = { step: 'size', size: 'large', colors: ['burgundy', 'babypink', 'red'], brush: 'red', paint: {}, wrap: 'blush', bow: 'burgundy', ex: {}, msg: '' };
-const inside = new Set(); let basket = 2, orderKind = 'bouquet';
+let orderKind = 'bouquet';
 const size = () => SIZES.find(s => s.id === S.size);
 const total = () => size().price + EXTRAS.reduce((t, e) => t + (S.ex[e[0]] ? e[2] : 0), 0);
 const src = n => `img/${n}.webp`;
@@ -95,13 +94,13 @@ const P = {
   bow: () => `<h3>Tie it with a bow</h3><p class="hint">Pick the ribbon color.</p><div class="sw mid" role="radiogroup" aria-label="Ribbon">${BOWS.map(([c, t]) => `<button type="button" role="radio" data-b="${c}" aria-checked="${c === S.bow}"><i><img src="${src('bow-' + c)}" alt=""></i>${t}</button>`).join('')}</div>`,
   extras: () => `<h3>Add something extra</h3><p class="hint">Optional, and it shows up right away.</p><div class="ex">${EXTRAS.map(([id, t, p, im]) => `<label><i><img src="${src(im)}" alt=""></i><span>${t}</span><span>+$${p}</span><input type="checkbox" data-e="${id}" ${S.ex[id] ? 'checked' : ''}></label>${id === 'card' && S.ex.card ? `<input class="msg" id="msg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${S.msg.replace(/"/g, '&quot;')}">` : ''}`).join('')}</div><p class="more">Extra ribbon and special accents start at $3. Just ask.</p>`
 };
-function paintPanel(focusSel) { panel.innerHTML = P[S.step](); $$('.step').forEach(b => b.setAttribute('aria-selected', b.dataset.s === S.step)); if (focusSel) { const f = $(focusSel, panel); f && f.focus({ preventScroll: true }); } }
+function paintPanel(focusSel) { panel.innerHTML = P[S.step](); $$('.step', steps).forEach(b => b.setAttribute('aria-selected', b.dataset.s === S.step)); if (focusSel) { const f = $(focusSel, panel); f && f.focus({ preventScroll: true }); } }
 let shown = total();
 function money() {
   const t = total(), s = size(), f = s.from ? 'from ' : '';
-  $('#t-name').textContent = $('#bar-name').textContent = `${s.label || s.n} roses`;
+  $('#t-name').textContent = `${s.label || s.n} roses`; if (barKind === 'bouquet') $('#bar-name').textContent = `${s.label || s.n} roses`;
   $('#t-dep').textContent = `50% deposit to start: $${(t / 2).toFixed(2).replace('.00', '')}`;
-  const put = v => { $('#t-price').innerHTML = $('#bar-price').innerHTML = `${f}<i class="cur">$</i>${Math.round(v)}`; };
+  const put = v => { const p = `${f}<i class="cur">$</i>${Math.round(v)}`; $('#t-price').innerHTML = p; if (barKind === 'bouquet') $('#bar-price').innerHTML = p; };
   if (calm) put(t); else { const o = { v: shown }; gsap.to(o, { v: t, duration: .45, onUpdate: () => put(o.v), onComplete: () => put(t) }); } shown = t;
 }
 steps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; S.step = b.dataset.s; paintPanel(); if (innerWidth < 781) { const y = $('.panel').getBoundingClientRect().top - steps.getBoundingClientRect().bottom; if (y < 0) scrollBy({ top: y, behavior: calm ? 'auto' : 'smooth' }); } });
@@ -117,26 +116,106 @@ panel.addEventListener('change', e => { const id = e.target.dataset.e; if (!id) 
 panel.addEventListener('input', e => { if (e.target.id !== 'msg') return; S.msg = e.target.value; const t = $('.card-t'); if (t) t.textContent = S.msg || 'Your message'; });
 roses.addEventListener('click', e => { const b = e.target.closest('.r'); if (!b) return; const i = +b.dataset.i; S.paint[i] = S.brush; recolor(i); if (S.step !== 'roses') { S.step = 'roses'; paintPanel(); } });
 
-/* ---------- baskets ---------- */
-const bs = $('.b-sizes');
-const drawB = f => { bs.innerHTML = BASKETS.map(([n, i, p], k) => `<button type="button" class="b-size" role="radio" aria-checked="${k === basket}" data-k="${k}"><b>${n}</b><span>${i}</span><span>$${p}</span></button>`).join(''); if (f) $(`[data-k="${basket}"]`, bs).focus({ preventScroll: true }); };
-drawB();
-bs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; basket = +b.dataset.k; drawB(true); gsap.to('.basket-img', { scale: [.8, .88, .95, 1.02][basket], duration: calm ? 0 : .7, ease: 'back.out(1.6)' }); });
+/* ---------- basket builder. Units are pixels of the basket picture (1752 wide) on a 1752 x 1760 stage ---------- */
+// id, name, picture ratio w/h, height in the basket, 1 = tall things stand at the back
+const ITEMS = [['roses', 'Ribbon roses', 1.323, 400, 0], ['bear', 'Teddy bear', .729, 570, 1], ['candle', 'Candle', .815, 320, 0], ['hearts', 'Heart chocolates', .998, 400, 0],
+  ['golds', 'Gold chocolates', 1.22, 300, 0], ['gummies', 'Gummy candy', .504, 480, 1], ['chips', 'Chips and snacks', .754, 500, 1], ['perfume', 'Perfume', .542, 390, 0],
+  ['cologne', 'Cologne', .643, 380, 0], ['lotion', 'Body lotion', .429, 470, 1], ['tumbler', 'Tumbler', .47, 600, 1], ['mug', 'Mug', .939, 310, 0], ['blanket', 'Cozy blanket', .472, 560, 1], ['balloon', 'Heart balloon', .471, 1040, 1]];
+const SETS = [['For her', ['roses', 'bear', 'perfume', 'candle', 'lotion', 'hearts'], 'pink'], ['For him', ['bear', 'cologne', 'chips', 'tumbler', 'golds', 'balloon'], 'blue'], ['Sweet tooth', ['hearts', 'golds', 'gummies', 'chips', 'mug', 'bear'], 'brown'], ['Cozy', ['blanket', 'candle', 'mug', 'golds', 'bear', 'lotion'], 'cream']];
+const BEARS = [['cream', 'Cream'], ['pink', 'Pink'], ['blue', 'Blue'], ['brown', 'Brown']];
+const PAPERS = [['blush', 'Blush'], ['white', 'White'], ['red', 'Red'], ['burgundy', 'Burgundy'], ['babyblue', 'Baby blue'], ['black', 'Black']];
+const FIT = [5, 7, 10, 99], BSCALE = [.84, .9, .95, 1];
+const BSTEPS = [['size', 'Size', 'bk-blush-back'], ['fill', 'Fill it', 'i-candle'], ['paper', 'Paper', 'bk-red-back'], ['bow', 'Bow', 'bow-burgundy'], ['card', 'Card', 'card']];
+const B = { step: 'fill', size: 1, has: ['roses', 'bear', 'candle', 'hearts', 'tumbler'], bear: 'cream', paper: 'blush', bow: 'burgundy', msg: '', more: '' };
+const bstage = $('#bstage'), bitems = $('#bitems'), bsteps = $('#bsteps'), bpanel = $('#bpanel'), bcard = $('#bcard');
+const itemPic = id => src(id === 'bear' ? 'i-bear-' + B.bear : 'i-' + id), item = id => ITEMS.find(t => t[0] === id);
+const rimY = x => 1230 - 125 * Math.pow((x - 890) / 560, 2);
 
-const chips = $('#chips');
-chips.innerHTML = INSIDE.map(t => `<button type="button" aria-pressed="false">${t}</button>`).join('');
-chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = b.textContent, on = !inside.has(t); on ? inside.add(t) : inside.delete(t); b.setAttribute('aria-pressed', on); });
+function layout() {
+  const L = B.has.map(item), n = L.length, tall = L.filter(t => t[4]).sort((p, q) => q[3] - p[3]), low = L.filter(t => !t[4]);
+  let rows;
+  if (n <= 3) rows = [[...L].sort((p, q) => p[3] - q[3])];
+  else { rows = [tall, low]; if (tall.length > 4) { const front = tall.filter(t => t[0] === 'bear' || t[0] === 'gummies' || t[0] === 'lotion'); rows = [tall.filter(t => !front.includes(t)), front, low]; } if (low.length > 4) rows.splice(-1, 1, low.slice(0, Math.floor(low.length / 2)), low.slice(Math.floor(low.length / 2))); rows = rows.filter(r => r.length); }
+  const k = n > 10 ? .86 : n > 7 ? .93 : 1, out = [];
+  rows.forEach((r, ri) => {
+    // tallest in the middle, the balloon to the side so the bow never covers it
+    const o = []; r.filter(t => t[0] !== 'balloon').forEach((t, i) => i % 2 ? o.unshift(t) : o.push(t)); const bl = r.find(t => t[0] === 'balloon'); if (bl) o.push(bl);
+    const ws = o.map(t => t[2] * t[3] * k), sum = ws.reduce((p, q) => p + q, 0), room = 1120 - (rows.length - 1 - ri) * 50, gap = o.length > 1 ? Math.max(-1e3, Math.min(26, (room - sum) / (o.length - 1))) : 0;
+    let x = 890 - (sum + gap * (o.length - 1)) / 2;
+    o.forEach((t, i) => { const w = ws[i], cx = x + w / 2, up = (rows.length - 1 - ri) * (rows.length > 2 ? 120 : 130); x += w + gap;
+      out.push({ id: t[0], w, x: cx, y: rimY(cx) + 78 - up, z: ri * 10 + i, rot: o.length > 1 ? (i - (o.length - 1) / 2) * (t[0] === 'balloon' ? 3 : 2.4) : 0 }); });
+  });
+  return out;
+}
+function drawBasket(added) {
+  const P = layout(), seen = new Set();
+  P.forEach(p => {
+    let b = $(`[data-i="${p.id}"]`, bitems), fresh = !b;
+    if (fresh) { b = document.createElement('button'); b.type = 'button'; b.dataset.i = p.id; b.className = 'bi'; b.innerHTML = '<span><img alt=""></span>'; bitems.append(b); }
+    const im = $('img', b), s = itemPic(p.id); if (im.getAttribute('src') !== s) im.src = s;
+    b.setAttribute('aria-label', `${item(p.id)[1]}. Tap to take it out`);
+    b.style.cssText = `left:${p.x / 17.52}%;top:${p.y / 17.6}%;width:${p.w / 17.52}%;z-index:${p.z};rotate:${p.rot}deg`;
+    if (fresh && added && !calm) gsap.fromTo(b.firstChild, { y: '-55%', scale: .7, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.5)', delay: added === true ? p.z * .03 : 0 });
+    seen.add(p.id);
+  });
+  $$('.bi', bitems).forEach(b => { if (!seen.has(b.dataset.i)) b.remove(); });
+  bstage.style.scale = BSCALE[B.size];
+  $('.b-back').src = src(`bk-${B.paper}-back`); $('.b-front').src = src(`bk-${B.paper}-front`); $('.b-bow').src = src('bow-' + B.bow);
+  bcard.hidden = !B.msg.trim(); $('.card-t', bcard).textContent = B.msg;
+}
+bsteps.innerHTML = BSTEPS.map(([id, t, im]) => `<button type="button" class="step" role="tab" data-s="${id}"><i><img src="${src(im)}" alt=""></i>${t}</button>`).join('');
+const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function fitNote() {
+  const n = B.has.length, up = BASKETS.findIndex((b, i) => n <= FIT[i]);
+  if (!n) return 'Tap anything to drop it in.';
+  if (up > B.size) return `${n} things picked. <button type="button" class="lnk" data-up="${up}">Go up to ${BASKETS[up][0]}, $${BASKETS[up][2]}</button>`;
+  return `<b>${n} ${n === 1 ? 'thing' : 'things'}</b> in your ${BASKETS[B.size][0].toLowerCase()} basket.`;
+}
+const BP = {
+  size: () => `<h3>How big?</h3><p class="hint">Bigger baskets fit more inside.</p><div class="sizes" role="radiogroup" aria-label="Basket size">${BASKETS.map(([n, i, p], k) => `<button type="button" class="size b-size" role="radio" aria-checked="${k === B.size}" data-k="${k}"><b>${n}</b><span>${i}</span><span>$${p}</span></button>`).join('')}</div>`,
+  fill: () => `<h3>What goes inside?</h3><p class="hint">${fitNote()}</p><div class="chips" role="group" aria-label="Start with an idea">${SETS.map(([t], k) => `<button type="button" data-set="${k}">${t}</button>`).join('')}</div>
+    <div class="sw fill">${ITEMS.map(([id, t]) => `<button type="button" data-add="${id}" aria-pressed="${B.has.includes(id)}"><i><img src="${itemPic(id)}" alt=""></i>${t}</button>`).join('')}</div>
+    ${B.has.includes('bear') ? `<div class="bears"><span>Bear color</span>${BEARS.map(([c, t]) => `<button type="button" data-bear="${c}" aria-label="${t} bear" aria-pressed="${c === B.bear}"><img src="${src('i-bear-' + c)}" alt=""></button>`).join('')}</div>` : ''}
+    <input class="msg" id="bmore" maxlength="90" placeholder="Want something else? Type it here" aria-label="Something else you want inside" value="${esc(B.more)}">`,
+  paper: () => `<h3>Pick the paper</h3><p class="hint">It lines the basket and folds over the edge.</p><div class="sw mid" role="radiogroup" aria-label="Paper">${PAPERS.map(([c, t]) => `<button type="button" role="radio" data-p="${c}" aria-checked="${c === B.paper}"><i><img src="${src(`bk-${c}-back`)}" alt=""></i>${t}</button>`).join('')}</div>`,
+  bow: () => `<h3>Tie it with a bow</h3><p class="hint">It goes on top of the handle.</p><div class="sw mid" role="radiogroup" aria-label="Bow">${BOWS.map(([c, t]) => `<button type="button" role="radio" data-b="${c}" aria-checked="${c === B.bow}"><i><img src="${src('bow-' + c)}" alt=""></i>${t}</button>`).join('')}</div>`,
+  card: () => `<h3>Add a card</h3><p class="hint">Type it and it shows up on the basket.</p><input class="msg" id="bmsg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${esc(B.msg)}"><div class="chips wrap">${['Happy birthday', 'I love you', 'Thank you', 'Get well soon', 'Congratulations'].map(t => `<button type="button" data-say="${t}">${t}</button>`).join('')}</div>`
+};
+function paintB(focusSel) { const y = bpanel.scrollTop; bpanel.innerHTML = BP[B.step](); bpanel.scrollTop = y; $$('.step', bsteps).forEach(b => b.setAttribute('aria-selected', b.dataset.s === B.step)); if (focusSel) { const f = $(focusSel, bpanel); f && f.focus({ preventScroll: true }); } bmoney(); }
+let barKind = 'bouquet';
+function bmoney() {
+  const [n, , p] = BASKETS[B.size], html = `<i class="cur">$</i>${p}`; $('#bt-name').textContent = `${n} basket`; $('#bt-price').innerHTML = html; $('#bt-dep').textContent = `50% deposit to start: $${(p / 2).toFixed(2).replace('.00', '')}`;
+  if (barKind === 'basket') { $('#bar-name').textContent = `${n} basket`; $('#bar-price').innerHTML = html; }
+}
+function toggle(id) { const i = B.has.indexOf(id); i < 0 ? B.has.push(id) : B.has.splice(i, 1); drawBasket(id); }
+const underTabs = t => { if (innerWidth > 780) return; const y = $('.panel', t.parentNode).getBoundingClientRect().top - t.getBoundingClientRect().bottom; if (y < 0) scrollBy({ top: y, behavior: calm ? 'auto' : 'smooth' }); };
+bsteps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; B.step = b.dataset.s; paintB(); underTabs(bsteps); });
+bpanel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.k) { B.size = +d.k; drawBasket(); paintB(`[data-k="${d.k}"]`); }
+  if (d.up) { B.size = +d.up; drawBasket(); paintB('[data-add]'); }
+  if (d.add) { toggle(d.add); paintB(`[data-add="${d.add}"]`); }
+  if (d.set) { const s = SETS[d.set]; B.has = [...s[1]]; B.bear = s[2]; $$('.bi', bitems).forEach(x => x.remove()); drawBasket(true); paintB(`[data-set="${d.set}"]`); }
+  if (d.bear) { B.bear = d.bear; drawBasket(); paintB(`[data-bear="${d.bear}"]`); }
+  if (d.p) { B.paper = d.p; drawBasket(); paintB(`[data-p="${d.p}"]`); }
+  if (d.b) { B.bow = d.b; drawBasket(); if (!calm) gsap.fromTo('.b-bow', { scale: .6, rotation: -6 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2)' }); paintB(`[data-b="${d.b}"]`); }
+  if (d.say) { B.msg = d.say; drawBasket(); paintB(`[data-say="${d.say}"]`); }
+});
+bpanel.addEventListener('input', e => { if (e.target.id === 'bmsg') { B.msg = e.target.value; drawBasket(); } if (e.target.id === 'bmore') B.more = e.target.value; });
+bitems.addEventListener('click', e => { const b = e.target.closest('.bi'); if (!b) return; toggle(b.dataset.i); if (B.step === 'fill') paintB(); });
+drawBasket(); paintB();
 
 /* ---------- order ---------- */
 const dlg = $('#dlg');
 function mix() { const c = {}; for (let i = 0; i < size().n; i++) { const k = colorAt(i); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]); }
 function lines() {
-  if (orderKind === 'basket') { const [n, i, p] = BASKETS[basket]; return [[`${n} gift basket, ${i}`, '$' + p], ...(inside.size ? [[`Inside: ${[...inside].join(', ').toLowerCase()}`, '']] : [])]; }
+  if (orderKind === 'basket') { const [n, i, p] = BASKETS[B.size], l = B.has.map(id => id === 'bear' ? `${B.bear} teddy bear` : item(id)[1].toLowerCase()), low = (t, k) => nm(t, k).toLowerCase();
+    return [[`${n} gift basket, ${i}`, '$' + p], ...(l.length ? [[`Inside: ${l.join(', ')}`, '']] : []), ...(B.more.trim() ? [[`Also: ${B.more.trim()}`, '']] : []), [`${nm(PAPERS, B.paper)} paper, ${low(BOWS, B.bow)} bow`, ''], ...(B.msg.trim() ? [[`Card: "${B.msg.trim()}"`, '']] : [])]; }
   const s = size(), cols = s.from ? S.colors.map(c => nm(COLORS, c)).join(', ') : mix().map(([c, n]) => `${n} ${nm(COLORS, c).toLowerCase()}`).join(', ');
   return [[`${s.name} bouquet, ${s.label || s.n} roses`, `${s.from ? 'from ' : ''}$${s.price}`], [`Colors: ${cols}`, ''], [S.wrap === 'special' ? `Special print wrap, ${nm(BOWS, S.bow).toLowerCase()} bow. Can you send me photos of the prints and the price?` : `${nm(WRAPS, S.wrap)} wrap, ${nm(BOWS, S.bow).toLowerCase()} bow`, ''],
     ...EXTRAS.filter(e => S.ex[e[0]]).map(e => [e[1] + (e[0] === 'card' && S.msg ? `: "${S.msg}"` : ''), '+$' + e[2]])];
 }
-const sum = () => orderKind === 'basket' ? '$' + BASKETS[basket][2] : `${size().from ? 'from ' : ''}$${total()}`;
+const sum = () => orderKind === 'basket' ? '$' + BASKETS[B.size][2] : `${size().from ? 'from ' : ''}$${total()}`;
 function text() { const n = $('#f-name').value.trim(), d = $('#f-date').value; return `Hi! I'd like to order:\n${lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`).join('\n')}\nTotal: ${sum()}${d ? `\nNeeded by: ${new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : ''}\nPickup or delivery: ${$('[name=get]:checked').value}${n ? `\nName: ${n}` : ''}`; }
 const mail = () => $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`;
 const NOTE = $('#dlg-note').textContent;
@@ -144,7 +223,7 @@ function open(kind) {
   orderKind = kind; $('#dlg-list').innerHTML = ''; lines().forEach(l => { const li = document.createElement('li'); l.forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); $('#dlg-list').append(li); });
   $('#dlg-total').innerHTML = sum().replace('$', '<i class="cur">$</i>'); $('#dlg-note').textContent = NOTE; const t = new Date(); $('#f-date').min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; mail(); dlg.showModal();
 }
-$('#order').onclick = $('#bar-order').onclick = () => open('bouquet'); $('#order-basket').onclick = () => open('basket');
+$('#order').onclick = () => open('bouquet'); $('#bar-order').onclick = () => open(barKind); $('#order-basket').onclick = () => open('basket');
 $('#f-name').oninput = $('#f-date').oninput = mail; $$('[name=get]').forEach(r => r.onchange = mail);
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 $('#send-ig').onclick = () => {
@@ -175,9 +254,10 @@ if (!calm) {
   if (matchMedia('(hover:hover)').matches) { const q = $$('.petals').map(p => [gsap.quickTo(p, 'x', { duration: .9 }), gsap.quickTo(p, 'y', { duration: .9 })]); $('.hero').addEventListener('pointermove', e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; q.forEach(([a, b], i) => { a(x * (i ? -70 : -26)); b(y * (i ? -50 : -18)); }); }); }
   ScrollTrigger.create({ trigger: '.stage', start: 'top 78%', once: true, onEnter: () => { A($$('.r>span', roses), [{ scale: 0, y: -70 }, { scale: 1, y: 0, duration: .65, ease: 'back.out(1.5)', stagger: .055 }]); gsap.from('.s-bow', { scale: 0, duration: .7, delay: .75, ease: 'back.out(2)' }); } });
   gsap.from('.make-row figcaption', { opacity: 0, y: 26, duration: .7, stagger: .25, scrollTrigger: { trigger: '.make-row', start: 'top 45%' } });
-  gsap.from('.basket-img', { y: 110, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.baskets', start: 'top 70%' } });
+  ScrollTrigger.create({ trigger: bstage, start: 'top 78%', once: true, onEnter: () => { gsap.fromTo($$('.bi>span', bitems), { y: '-45%', scale: .7, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .65, ease: 'back.out(1.4)', stagger: .09 }); gsap.from('.b-bow', { scale: 0, duration: .7, delay: .6, ease: 'back.out(2)' }); } });
   gsap.fromTo('.foot-ribbon', { xPercent: 5 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 }
-gsap.set('.basket-img', { scale: .95 });
-new IntersectionObserver(([e]) => $('#bar').classList.toggle('on', e.isIntersecting), { rootMargin: '-35% 0px -20% 0px' }).observe($('.build-grid'));
+const inView = new Set(), io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id));
+  if (inView.size) { barKind = inView.has('bgrid') ? 'basket' : 'bouquet'; barKind === 'basket' ? bmoney() : money(); } $('#bar').classList.toggle('on', inView.size > 0); }, { rootMargin: '-45% 0px -45% 0px' });
+$$('.build-grid').forEach(g => io.observe(g));
 })();

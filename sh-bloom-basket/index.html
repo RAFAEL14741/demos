@@ -10,12 +10,12 @@
 <meta property="og:description" content="Build your own ribbon rose bouquet and see it come together.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rafael14741.github.io/demos/sh-bloom-basket/">
-<meta property="og:image" content="https://rafael14741.github.io/demos/sh-bloom-basket/og.jpg?v=2">
+<meta property="og:image" content="https://rafael14741.github.io/demos/sh-bloom-basket/og.jpg?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F3DFDB">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -78,14 +78,33 @@
   </div>
 </section>
 
-<section class="baskets" id="baskets" aria-labelledby="h-baskets">
-  <img class="basket-img" src="img/basket.webp" width="1240" height="1324" loading="lazy" alt="Gift basket with ribbon roses, a teddy bear, a candle, chocolates and a gift box">
-  <div class="basket-info">
-    <h2 id="h-baskets">Gift baskets, built around them</h2>
-    <p>Pick a size, then tap what you want inside.</p>
-    <div class="b-sizes" role="radiogroup" aria-label="Basket size"></div>
-    <div class="chips" id="chips" role="group" aria-label="What goes inside"></div>
-    <button class="btn" id="order-basket" type="button">Ask for this basket</button>
+<section class="build baskets" id="baskets" aria-labelledby="h-baskets">
+  <div class="build-head">
+    <h2 id="h-baskets">Build your gift basket</h2>
+    <p>Tap what they love and watch it fill up.</p>
+  </div>
+  <div class="build-grid" id="bgrid">
+    <div class="steps" id="bsteps" role="tablist" aria-label="Basket options"></div>
+
+    <div class="stage-wrap">
+      <div class="stage bstage" id="bstage">
+        <img class="b-back" alt="">
+        <div class="b-items" id="bitems"></div>
+        <img class="b-front" alt="">
+        <img class="b-bow" alt="">
+        <div class="b-card" id="bcard" hidden><img src="img/card.webp" alt=""><span class="card-t"></span></div>
+      </div>
+      <p class="stage-note">Preview. Colors and brands depend on what's in stock.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-body" id="bpanel" role="tabpanel"></div>
+      <div class="total">
+        <p class="total-line"><span id="bt-name"></span><b id="bt-price"></b></p>
+        <p class="total-dep" id="bt-dep"></p>
+        <button class="btn btn-full" id="order-basket" type="button">Send my order</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -145,6 +164,6 @@
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
