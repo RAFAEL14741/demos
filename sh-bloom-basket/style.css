@@ -222,15 +222,20 @@ dialog h3{font-size:38px;color:var(--wine)}
 @media (max-width:780px){
   body{font-size:17px}
   .nav{padding:12px 16px}.nav nav{display:none}.nav-logo img{width:64px;height:64px}
-  .hero{height:auto;min-height:0;max-height:none;padding:84px 20px 34px;display:flex;flex-direction:column;align-items:center;overflow:visible}
-  .hero-word{top:82px;font-size:37.5vw}
-  .petals-front{display:none}
-  .hero-bouquet{position:relative;left:auto;bottom:auto;translate:0 0;height:auto;width:min(80vw,40svh);margin-top:17vw}
-  .hero-left,.hero-right{position:relative;inset:auto;width:100%;text-align:center}
-  .hero-left{margin-top:20px}
-  .hero-left h1{font-size:clamp(31px,9.2vw,42px)}
-  .hero-left p{margin:10px auto 0}
-  .hero-right{margin-top:18px}.hero-price{display:none}.hero-right{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}.hero-right .btn{padding:0 12px}.hero-right .btn+.btn{margin:0}
+  /* phone hero: same layers as desktop (word, bouquet, petals, text left, price right), stacked to fit one screen */
+  .hero{--wt:calc(78px + env(safe-area-inset-top));--wf:calc((100vw - 30px)/2.72);height:100svh;min-height:560px;max-height:1000px;padding:0 16px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 36px auto;grid-template-rows:calc(var(--wt) + var(--wf)*.6) minmax(0,1fr) auto auto auto;grid-template-areas:". . ." "bq bq bq" "h1 h1 pr" "sub sub sub" "b1 b2 b2";column-gap:10px;overflow:hidden}
+  .hero-word{top:var(--wt);font-size:var(--wf)}
+  .hero-bouquet{position:relative;grid-area:bq;left:auto;bottom:auto;translate:none;height:calc(100% - 8px);width:auto;max-width:100%;object-fit:contain;justify-self:center;margin-bottom:8px;z-index:1;filter:drop-shadow(0 22px 22px rgba(78,11,31,.22))}
+  .hero-left,.hero-right{display:contents}
+  .hero-left h1{grid-area:h1;align-self:end;position:relative;z-index:5;font-size:clamp(27px,8vw,34px);line-height:1.02;max-width:7.4em}
+  .hero-left p{grid-area:sub;position:relative;z-index:5;margin:10px 0 0;max-width:none;font-size:16px;line-height:1.4;color:#5c2133}
+  .hero-price{grid-area:pr;align-self:end;position:relative;z-index:5;margin:0;text-align:right;font-size:15px;line-height:1}
+  .hero-price span{margin-bottom:2px}
+  .hero-price b{font-size:clamp(50px,15vw,62px);line-height:.86}
+  .hero-right .btn{position:relative;z-index:5;margin-top:16px;padding:0 12px;min-height:52px;font-size:17px}
+  .hero-right .btn+.btn{margin-top:16px}
+  .hero-right .btn:not(.btn-line){grid-area:b1}.hero-right .btn-line{grid-area:b2;background:rgba(251,244,241,.5)}
+  .petals-front span{opacity:.85}
   .build{padding:64px 0 40px;scroll-margin-top:0}
   .build-head{display:block;padding:0 20px;margin-bottom:14px}.build-head p{font-size:18px;padding:6px 0 0}
   .build-grid{display:block}
@@ -259,11 +264,12 @@ dialog h3{font-size:38px;color:var(--wine)}
   .baskets .build-grid{--sw:min(80vw,41svh);--st:calc(var(--sw)*1.0046 + 18px)}
   .baskets .steps{background:#F9E6E4}
   .b-size{font-size:18px}
+  .real{padding:64px 0 96px}.real h2{margin-bottom:24px}
   .real-row{padding:0 20px}.real-row img{flex:none;width:auto;height:310px}
-  .foot{padding-bottom:120px;text-align:center}
+  .foot{padding-bottom:calc(48px + env(safe-area-inset-bottom));text-align:center}
   .foot-ribbon{width:190vw;left:-45vw;translate:0 -58%}
   .foot-in{flex-direction:column}
-  .foot-links{flex-direction:column;align-items:center;font-size:18px}
+  .foot-links{flex-direction:column;align-items:center;gap:0;font-size:18px}.foot-links>*{display:inline-flex;align-items:center;min-height:44px}
   .bar{position:fixed;inset:auto 0 0 0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--wine);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom)) 20px;translate:0 110%;visibility:hidden;transition:translate .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
   .bar.on{translate:0 0;visibility:visible}
   .bar p{display:flex;flex-direction:column;line-height:1.15;font-size:15px}
@@ -272,9 +278,22 @@ dialog h3{font-size:38px;color:var(--wine)}
   .total .btn{display:none}
   .total{padding-bottom:10px}
 }
+/* short phones (iPhone SE etc): tighter hero so the bouquet stays big; compact sticky previews so more options show */
+@media (max-width:780px) and (max-height:720px){
+  .nav{padding:8px 16px}.nav-logo img{width:54px;height:54px}.nav .btn-sm{min-height:44px}
+  .hero{--wt:calc(66px + env(safe-area-inset-top));--wf:calc((100vw - 44px)/2.72);grid-template-rows:calc(var(--wt) + var(--wf)*.46) minmax(0,1fr) auto auto auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .hero-bouquet{height:calc(100% - 4px);margin-bottom:4px}
+  .hero-left h1{font-size:clamp(25px,7.2vw,29px)}
+  .hero-left p{font-size:15px;line-height:1.35;margin-top:6px}
+  .hero-price b{font-size:clamp(46px,14vw,54px)}
+  .hero-right .btn{min-height:48px;margin-top:12px}.hero-right .btn+.btn{margin-top:12px}
+  .build-grid{--sw:min(60vw,calc(31svh*.79))}
+  .baskets .build-grid{--sw:min(70vw,33svh)}
+  .bar{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.bar .btn{min-height:46px}.bar b{font-size:28px}
+}
 @media (max-width:780px) and (max-height:740px){.step i{width:38px;height:38px}.steps{padding:6px 12px 5px}.panel{padding-top:12px}.panel-body h3{font-size:25px;margin-bottom:4px}}
 @media (max-width:400px){.sw.fill{grid-template-columns:repeat(4,1fr)}}
-@media (max-width:350px){.hero-right{grid-template-columns:1fr}.sw{grid-template-columns:repeat(3,1fr)}.bar .btn{padding:0 16px;font-size:16px}.step{font-size:13px}}
+@media (max-width:350px){.b-size{column-gap:8px;padding-left:12px}.b-size b{font-size:25px}.hero{grid-template-columns:minmax(0,1fr) 10px auto;column-gap:8px}.hero-right .btn{font-size:16px;padding:0 8px}.sw{grid-template-columns:repeat(3,1fr)}.bar .btn{padding:0 16px;font-size:16px}.step{font-size:13px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 .cur{font:500 .5em/1 Jost,sans-serif;vertical-align:.62em;margin-right:.08em}

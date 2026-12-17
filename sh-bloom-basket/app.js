@@ -103,7 +103,7 @@ function money() {
   const put = v => { const p = `${f}<i class="cur">$</i>${Math.round(v)}`; $('#t-price').innerHTML = p; if (barKind === 'bouquet') $('#bar-price').innerHTML = p; };
   if (calm) put(t); else { const o = { v: shown }; gsap.to(o, { v: t, duration: .45, onUpdate: () => put(o.v), onComplete: () => put(t) }); } shown = t;
 }
-steps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; S.step = b.dataset.s; paintPanel(); if (innerWidth < 781) { const y = $('.panel').getBoundingClientRect().top - steps.getBoundingClientRect().bottom; if (y < 0) scrollBy({ top: y, behavior: calm ? 'auto' : 'smooth' }); } });
+steps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; S.step = b.dataset.s; paintPanel(); underTabs(steps); });
 panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.size) { S.size = d.size; S.paint = {}; drawRoses(true); drawExtras(); paintPanel(`[data-size="${d.size}"]`); money(); }
@@ -188,7 +188,8 @@ function bmoney() {
   if (barKind === 'basket') { $('#bar-name').textContent = `${n} basket`; $('#bar-price').innerHTML = html; }
 }
 function toggle(id) { const i = B.has.indexOf(id); i < 0 ? B.has.push(id) : B.has.splice(i, 1); drawBasket(id); }
-const underTabs = t => { if (innerWidth > 780) return; const y = $('.panel', t.parentNode).getBoundingClientRect().top - t.getBoundingClientRect().bottom; if (y < 0) scrollBy({ top: y, behavior: calm ? 'auto' : 'smooth' }); };
+// phone: after a tab tap, scroll so the preview is pinned and the first option sits right under the tabs
+function underTabs(t) { if (innerWidth > 780) return; const y = $('.panel', t.parentNode).getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(t).top) - t.offsetHeight; if (Math.abs(y - scrollY) > 4) scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); }
 bsteps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; B.step = b.dataset.s; paintB(); underTabs(bsteps); });
 bpanel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -243,7 +244,9 @@ COLORS.forEach(([c]) => { if (!S.colors.includes(c)) requestIdleCallback ? reque
 
 const small = innerWidth < 781;
 const spot = [[7, 20, 92, 0], [23, 9, 62, 3], [78, 12, 100, 4], [91, 34, 70, 1], [15, 52, 74, 6], [77, 50, 58, 7], [31, 78, 66, 9]], front = [[31, 88, 130, 2], [66, 78, 110, 10], [95, 8, 150, 11]];
-[[spot, '.petals:not(.petals-front)', 0], [front, '.petals-front', 1]].forEach(([l, sel, f]) => { $(sel).innerHTML = l.filter(([, y]) => !small || y < 58).map(([x, y, w, k], i) => `<span data-d="${f ? 1.8 : .5 + (i % 3) * .3}" style="left:${x}%;top:${y}%;width:${small ? w * .55 : w}px;${f ? 'filter:blur(3px)' : ''}"><img src="${src('petal-' + k)}" alt="" style="rotate:${i * 47}deg"></span>`).join(''); });
+// phone: petals only beside the bouquet, never on the word or the text block
+const spotM = [[3, 30, 70, 0], [88, 31, 60, 3], [4, 57, 62, 6], [86, 55, 74, 7], [72, 41, 46, 9]], frontM = [[93, 45, 120, 11], [-7, 47, 96, 2]];
+[[small ? spotM : spot, '.petals:not(.petals-front)', 0], [small ? frontM : front, '.petals-front', 1]].forEach(([l, sel, f]) => { $(sel).innerHTML = l.map(([x, y, w, k], i) => `<span data-d="${f ? 1.8 : .5 + (i % 3) * .3}" style="left:${x}%;top:${y}%;width:${small ? w * .55 : w}px;${f ? 'filter:blur(3px)' : ''}"><img src="${src('petal-' + k)}" alt="" style="rotate:${i * 47}deg"></span>`).join(''); });
 
 if (!calm) {
   gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
@@ -258,7 +261,9 @@ if (!calm) {
   ScrollTrigger.create({ trigger: '.stage', start: 'top 78%', once: true, onEnter: () => { A($$('.r>span', roses), [{ scale: 0, y: -70 }, { scale: 1, y: 0, duration: .65, ease: 'back.out(1.5)', stagger: .055 }]); gsap.from('.s-bow', { scale: 0, duration: .7, delay: .75, ease: 'back.out(2)' }); } });
   gsap.from('.make-row figcaption', { opacity: 0, y: 26, duration: .7, stagger: .25, scrollTrigger: { trigger: '.make-row', start: 'top 45%' } });
   ScrollTrigger.create({ trigger: bstage, start: 'top 78%', once: true, onEnter: () => { gsap.fromTo($$('.bi>span', bitems), { y: '-45%', scale: .7, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .65, ease: 'back.out(1.4)', stagger: .09 }); gsap.from('.b-bow', { scale: 0, duration: .7, delay: .6, ease: 'back.out(2)' }); } });
-  gsap.fromTo('.foot-ribbon', { xPercent: 5 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  // wait for the lazy ribbon image: GSAP reads the CSS translate (-58/-62% of its height) once, and a 0px-tall image locked it at 0
+  const rib = $('.foot-ribbon'), ribGo = () => gsap.fromTo(rib, { xPercent: 5 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  if (rib.complete && rib.naturalHeight) ribGo(); else rib.addEventListener('load', ribGo, { once: true });
 }
 const inView = new Set(), io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id));
   if (inView.size) { barKind = inView.has('bgrid') ? 'basket' : 'bouquet'; barKind === 'basket' ? bmoney() : money(); } $('#bar').classList.toggle('on', inView.size > 0); }, { rootMargin: '-45% 0px -45% 0px' });
