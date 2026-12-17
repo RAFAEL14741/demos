@@ -32,7 +32,7 @@ class Orbit {
     const RX = Math.min(W * .4, H * .5), cy = H * .46;
     for (const p of this.ps) {
       p.y = (p.y + dt * (.035 + Math.max(0, -vel) * -.05 + Math.max(0, vel) * .12) * p.s + 1) % 1;
-      const a = p.a + this.spin * (.8 + p.w), z = Math.sin(a), x = W / 2 + Math.cos(a) * RX * p.r + mx * z * 14, y = H * (-.08 + p.y * 1.16) + z * H * .05 + Math.sin(t * .9 + p.f) * 7;
+      const a = p.a + this.spin * (.8 + p.w), z = Math.sin(a), x = W / 2 + Math.cos(a) * RX * p.r + mx * z * 14, y = H * (-.08 + p.y * (small ? 1.16 : 1.02)) + z * H * .05 + Math.sin(t * .9 + p.f) * 7;
       // a petal changes color only when it is tucked behind, so you never see it switch
       if (!p.c || (z < -.75 && !cs.includes(p.c))) p.c = cs[Math.floor(p.f * 10) % cs.length];
       const edge = clamp(Math.min(p.y, 1 - p.y) * 9, 0, 1), near = (z + 1) / 2;
