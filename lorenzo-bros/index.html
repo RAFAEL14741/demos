@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lorenzo &amp; Bros Home Improvement, Philadelphia</title>
+<meta name="description" content="Kitchens, bathrooms, floors, windows, paint, decks and repairs in Philadelphia and 50 miles around. Tap what's broken and get a free estimate.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Lorenzo &amp; Bros Home Improvement">
+<meta property="og:description" content="Tap a room and watch it get fixed. Then get a free estimate for yours.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rafael14741.github.io/demos/lorenzo-bros/">
+<meta property="og:image" content="https://rafael14741.github.io/demos/lorenzo-bros/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#CBCFD3">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<header class="nav" id="top">
+  <a class="word" href="#top">Lorenzo &amp; Bros</a>
+  <nav aria-label="Main"><a href="#work">Our work</a><a href="#where">Where we go</a></nav>
+  <button class="btn btn-sm" type="button" data-open>Free estimate</button>
+</header>
+
+<main>
+<section class="fix" id="fix" aria-labelledby="h1">
+  <div class="side">
+    <div class="intro">
+      <h1 id="h1">No job too small.</h1>
+      <p>Tap a room and fix it. Then we'll come do the real one.</p>
+    </div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="cam" id="cam">
+      <picture><source media="(max-width:780px)" srcset="img/house-old-s.webp"><img class="old" src="img/house-old.webp" width="1884" height="1832" alt="A Philadelphia brick rowhouse cut open, with every room worn out and waiting to be fixed" fetchpriority="high"></picture>
+      <div id="zones"></div>
+      <canvas id="dust" aria-hidden="true"></canvas>
+    </div>
+    <button class="whole" id="whole" type="button" hidden>See the whole house</button>
+  </div>
+</section>
+
+<section class="win" id="work" aria-labelledby="h-win">
+  <div class="win-pic" id="winpic">
+    <img src="img/win-b.webp" width="1500" height="1500" loading="lazy" alt="Brick rowhouse in South Philadelphia with the old windows taken out">
+    <i style="--x:22.7%;--y:1.4%;--w:19.2%;--h:31.4%"></i><i style="--x:58.4%;--y:4.6%;--w:19.4%;--h:31.4%"></i><i style="--x:17.4%;--y:54.6%;--w:45.6%;--h:36%"></i><i style="--x:75.4%;--y:49.6%;--w:17.6%;--h:13%"></i>
+    <img class="done" src="img/win-a.webp" width="1500" height="1500" loading="lazy" alt="The same house with new white windows installed">
+  </div>
+  <div class="win-txt">
+    <h2 id="h-win">This one's real.</h2>
+    <p>South Philadelphia. Every old window out, new ones in, and the hole from the AC unit closed up.</p>
+  </div>
+</section>
+
+<section class="jobs" aria-labelledby="h-jobs">
+  <h2 id="h-jobs">Same place. Drag it.</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="where" id="where" aria-labelledby="h-where">
+  <div class="where-txt">
+    <h2 id="h-where">Philadelphia and 50 miles around</h2>
+    <p>If you're inside the circle, we'll come take a look.</p>
+    <p class="key"><i></i>Jobs you can see on this page</p>
+  </div>
+  <svg id="map" viewBox="-60 -58 120 116" role="img" aria-label="Map of a 50 mile circle around Philadelphia"></svg>
+</section>
+
+<section class="end" aria-labelledby="h-end">
+  <h2 id="h-end">What needs fixing?</h2>
+  <button class="btn btn-big" type="button" data-open>Get a free estimate</button>
+</section>
+</main>
+
+<footer>
+  <span class="word">Lorenzo &amp; Bros</span>
+  <p><a href="https://www.instagram.com/lorenzobrosllc/" target="_blank" rel="noopener">@lorenzobrosllc</a><a href="mailto:LorenzoandBrosHomeImprovement@gmail.com">LorenzoandBrosHomeImprovement@gmail.com</a><span>Philadelphia, PA</span></p>
+</footer>
+
+<div class="bar" id="bar"><p id="bar-t"></p><button class="btn" type="button" data-open>Free estimate</button></div>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <form method="dialog">
+    <button class="x" aria-label="Close" value="close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <h3 id="dlg-h">Your free estimate</h3>
+    <ul id="dlg-list"></ul>
+    <label>Tell us more<textarea id="f-more" rows="2" maxlength="300" placeholder="What's going on with it?"></textarea></label>
+    <div class="two">
+      <label>Your name<input id="f-name" autocomplete="name"></label>
+      <label>Your town<input id="f-town" autocomplete="address-level2"></label>
+    </div>
+    <fieldset><legend>When?</legend><label><input type="radio" name="when" value="As soon as possible" checked><span>ASAP</span></label><label><input type="radio" name="when" value="This month"><span>This month</span></label><label><input type="radio" name="when" value="Just planning"><span>Just planning</span></label></fieldset>
+    <a class="btn btn-full" id="send-ig" href="https://ig.me/m/lorenzobrosllc" target="_blank" rel="noopener">Copy it and open Instagram</a>
+    <a class="alt" id="send-mail" href="#">Email it instead</a>
+    <p class="note" id="note" role="status">Paste it in the message and add a photo of the job.</p>
+  </form>
+</dialog>
+<script src="js/gsap.min.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
