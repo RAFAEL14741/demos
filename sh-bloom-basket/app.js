@@ -1,0 +1,178 @@
+/* S.H Bloom & Basket Co: live bouquet builder. Prices come from her Instagram price list (Dec 2026). */
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MAIL = 'shbloomandbasketco@gmail.com';
+
+const SIZES = [
+  { id: 'small', name: 'Small', n: 5, price: 25 }, { id: 'medium', name: 'Medium', n: 8, price: 40 },
+  { id: 'large', name: 'Large', n: 12, price: 60 }, { id: 'deluxe', name: 'Deluxe', n: 18, price: 90 },
+  { id: 'custom', name: 'Custom', n: 24, label: '20+', price: 100, from: true }];
+const COLORS = [['red', 'Red'], ['burgundy', 'Burgundy'], ['babypink', 'Baby pink'], ['peach', 'Peach'], ['yellow', 'Yellow'], ['green', 'Green'], ['babyblue', 'Baby blue'], ['royalblue', 'Royal blue'], ['lightpurple', 'Light purple'], ['darkpurple', 'Dark purple'], ['white', 'White']];
+const WRAPS = [['blush', 'Blush'], ['white', 'White'], ['burgundy', 'Burgundy'], ['black', 'Black']];
+const BOWS = [['burgundy', 'Burgundy'], ['red', 'Red'], ['babypink', 'Baby pink'], ['white', 'White'], ['royalblue', 'Royal blue'], ['black', 'Black']];
+const EXTRAS = [['diamonds', 'Diamonds in the roses', 5, 'crystal'], ['butterflies', 'Gold butterflies', 3, 'butterfly'], ['bear', 'Mini teddy bear', 8, 'bear'], ['card', 'Card with your message', 2, 'card'], ['box', 'Premium gift box', 6, 'giftbox']];
+const BASKETS = [['Small', '5+ items', 35], ['Medium', '5 to 7 items', 50], ['Large', '8 to 10 items', 75], ['Deluxe', '10+ items', 100]];
+const STEPS = [['size', 'Size', 'rose-red-0'], ['roses', 'Colors', 'rose-babypink-1'], ['wrap', 'Wrap', 'wrap-blush-front'], ['bow', 'Ribbon', 'bow-burgundy'], ['extras', 'Extras', 'bear']];
+const nm = (l, id) => l.find(x => x[0] === id)[1];
+
+const S = { step: 'size', size: 'large', colors: ['burgundy', 'babypink', 'red'], brush: 'red', paint: {}, wrap: 'blush', bow: 'burgundy', ex: {}, msg: '' };
+let basket = 2, orderKind = 'bouquet';
+const size = () => SIZES.find(s => s.id === S.size);
+const total = () => size().price + EXTRAS.reduce((t, e) => t + (S.ex[e[0]] ? e[2] : 0), 0);
+const src = n => `img/${n}.webp`;
+
+/* ---------- where each rose sits. Units are pixels of the wrap picture (1503 x 1868) ---------- */
+const LAY = {
+  5: { d: 420, scale: .78, rows: [[3, 500, 318, 46], [2, 760, 330, -10]] },
+  8: { d: 372, scale: .86, rows: [[2, 360, 270, 12], [3, 565, 290, 0], [3, 790, 256, -70]] },
+  12: { d: 345, scale: .93, rows: [[3, 345, 250, 44], [5, 575, 206, -22], [4, 790, 226, -84]] },
+  18: { d: 310, scale: 1, rows: [[3, 265, 222, 40], [5, 430, 212, 40], [6, 632, 178, -58], [4, 815, 208, -82]] },
+  24: { d: 284, scale: 1.02, rows: [[4, 235, 200, 46], [5, 380, 210, 44], [6, 540, 190, -10], [5, 705, 190, -70], [4, 845, 184, -80]] }
+};
+const CY = [.495, .489, .452, .409], CX = [.499, .449, .564, .463];
+function spots(n) {
+  const L = LAY[n], out = []; let k = 0;
+  L.rows.forEach(([c, y, gap, dome], r) => { for (let i = 0; i < c; i++) { const u = i - (c - 1) / 2, v = u / Math.max(1, (c - 1) / 2);
+    out.push({ x: 752 + u * gap, r, i, y: y + v * v * dome + ((k * 37) % 17) - 8, v: (k * 3 + r) % 4, rot: ((k * 53) % 27) - 13 }); k++; } });
+  return out;
+}
+const colorAt = i => { if (S.paint[i]) return S.paint[i]; const p = spots(size().n)[i], n = S.colors.length; return S.colors[(p.i + p.r * (n === 3 ? 2 : 1)) % n]; };
+
+const stage = $('#stage'), roses = $('.s-roses'), extras = $('.s-extras'), breath = $('.s-breath');
+const A = (el, v) => { if (calm) { gsap.set(el, { scale: 1, opacity: 1, y: 0 }); } else gsap.fromTo(el, v[0], v[1]); };
+
+function drawRoses(fresh) {
+  const n = size().n, L = LAY[n], P = spots(n);
+  roses.innerHTML = '';
+  P.forEach((p, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'r'; b.dataset.i = i;
+    b.style.cssText = `left:${p.x / 15.03}%;top:${p.y / 19.6}%;width:${L.d * 1.14 / 15.03}%`;
+    b.innerHTML = `<span style="display:block;rotate:${p.rot}deg"><img src="${src(`rose-${colorAt(i)}-${p.v}`)}" alt=""><img class="cr" src="${src('crystal')}" alt="" style="left:${CX[p.v] * 100}%;top:${CY[p.v] * 100}%" ${S.ex.diamonds ? '' : 'hidden'}></span>`;
+    b.setAttribute('aria-label', `Rose ${i + 1}, ${nm(COLORS, colorAt(i))}. Tap to paint it ${nm(COLORS, S.brush)}`);
+    roses.append(b);
+  });
+  stage.dataset.n = n;
+  if (window.gsap) {
+    gsap.to(stage, { scale: L.scale, duration: calm ? 0 : .7, ease: 'power3.out' });
+    if (fresh) A($$('.r>span', roses), [{ scale: 0, y: -60 }, { scale: 1, y: 0, duration: .62, ease: 'back.out(1.5)', stagger: { each: Math.min(.05, .7 / n) } }]);
+  }
+}
+function recolor(idx) {
+  $$('.r', roses).forEach((b, i) => { if (idx !== undefined && idx !== i) return;
+    const im = $('img', b), next = src(`rose-${colorAt(i)}-${spots(size().n)[i].v}`);
+    b.setAttribute('aria-label', `Rose ${i + 1}, ${nm(COLORS, colorAt(i))}. Tap to paint it ${nm(COLORS, S.brush)}`);
+    if ((b.dataset.want || im.getAttribute('src')) === next) return; b.dataset.want = next;
+    const swap = () => { if (b.dataset.want !== next) return; im.src = next; if (!calm) gsap.fromTo(b.firstChild, { scale: .72 }, { scale: 1, duration: .5, ease: 'back.out(2.2)' }); };
+    const pre = new Image(); pre.onload = pre.onerror = () => setTimeout(swap, calm || idx !== undefined ? 0 : i * 28); pre.src = next; });
+}
+function drawWrap(pop) { $('.s-back').src = src(`wrap-${S.wrap}-back`); $('.s-front').src = src(`wrap-${S.wrap}-front`); if (pop && !calm) gsap.fromTo(stage, { rotation: -1.6 }, { rotation: 0, duration: .9, ease: 'elastic.out(1,.45)' }); }
+function drawBow(pop) { const b = $('.s-bow'); b.src = src('bow-' + S.bow); if (pop && !calm) gsap.fromTo(b, { scale: .6, rotation: -6 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2)' }); }
+function drawBreath() {
+  breath.innerHTML = [[215, 470, 40, 1], [395, 250, 62, 1], [1290, 470, 40, -1], [1110, 250, 62, -1], [750, 150, 78, 1]].map(([x, y, r, f]) => `<img src="${src('breath')}" alt="" style="width:25%;left:${x / 15.03}%;top:${y / 19.6}%;transform:translate(-50%,-50%) scaleX(${f}) rotate(${r}deg)">`).join('');
+}
+function drawExtras(added) {
+  const n = size().n, P = spots(n), flies = { 5: [0, 4], 8: [1, 3, 7], 12: [2, 3, 9], 18: [1, 4, 12, 16], 24: [2, 5, 13, 21] }[n];
+  let h = '';
+  const at = (k, x, y, w, inner) => `<div data-x="${k}" style="left:${x / 15.03}%;top:${y / 19.6}%;width:${w / 15.03}%">${inner}</div>`;
+  if (S.ex.butterflies) flies.forEach((i, k) => { const p = P[i]; h += at('butterflies', p.x - 40 + k * 8, p.y - 250, 250, `<img src="${src('butterfly')}" alt="" style="rotate:${[-18, 24, -4, 34][k]}deg">`); });
+  if (S.ex.card) h += at('card', 890, 800, 480, `<img src="${src('card')}" alt=""><span class="card-t">${S.msg.replace(/[<>&]/g, '') || 'Your message'}</span>`);
+  if (S.ex.box) h += at('box', 1010, 1330, 560, `<img src="${src('giftbox')}" alt="">`);
+  if (S.ex.bear) h += at('bear', -40, 1245, 460, `<img src="${src('bear')}" alt="">`);
+  extras.innerHTML = h;
+  $$('.cr', roses).forEach(c => c.hidden = !S.ex.diamonds);
+  if (added && !calm) gsap.fromTo(added === 'diamonds' ? $$('.cr', roses) : $$(`[data-x="${added}"]`, extras), { scale: 0 }, { scale: 1, duration: .55, ease: 'back.out(2)', stagger: .03 });
+}
+
+/* ---------- panel ---------- */
+const steps = $('.steps'), panel = $('#panel');
+steps.innerHTML = STEPS.map(([id, t, im]) => `<button type="button" class="step" role="tab" data-s="${id}"><i><img src="${src(im)}" alt=""></i>${t}</button>`).join('');
+const P = {
+  size: () => `<h3>How many roses?</h3><p class="hint">${size().from ? 'Over 20 roses starts at $100.' : 'That works out to $5 a rose.'}</p><div class="sizes" role="radiogroup" aria-label="Size">${SIZES.map(s => `<button type="button" class="size" role="radio" aria-checked="${s.id === S.size}" data-size="${s.id}"><b>${s.label ? '20<small>+</small>' : s.n}</b><span>${s.name}</span><span>${s.from ? 'from ' : ''}$${s.price}</span></button>`).join('')}</div>`,
+  roses: () => `<h3>Pick your colors</h3><p class="hint">Mix up to three. Tap any rose to paint it ${nm(COLORS, S.brush).toLowerCase()}.</p><div class="sw">${COLORS.map(([c, t], i) => `<button type="button" data-c="${c}" aria-pressed="${S.colors.includes(c)}"><i><img src="${src(`rose-${c}-${i % 4}`)}" alt=""></i>${t}</button>`).join('')}</div>`,
+  wrap: () => `<h3>Choose the wrap</h3><p class="hint">Most wraps come with gold trim.</p><div class="sw big" role="radiogroup" aria-label="Wrap">${WRAPS.map(([c, t]) => `<button type="button" role="radio" data-w="${c}" aria-checked="${c === S.wrap}"><i><img src="${src(`wrap-${c}-back`)}" alt=""></i>${t}</button>`).join('')}</div><p class="more">Want another color? Say it in your message.</p>`,
+  bow: () => `<h3>Tie it with a bow</h3><p class="hint">Pick the ribbon color.</p><div class="sw mid" role="radiogroup" aria-label="Ribbon">${BOWS.map(([c, t]) => `<button type="button" role="radio" data-b="${c}" aria-checked="${c === S.bow}"><i><img src="${src('bow-' + c)}" alt=""></i>${t}</button>`).join('')}</div>`,
+  extras: () => `<h3>Add something extra</h3><p class="hint">Optional, and it shows up right away.</p><div class="ex">${EXTRAS.map(([id, t, p, im]) => `<label><i><img src="${src(im)}" alt=""></i><span>${t}</span><span>+$${p}</span><input type="checkbox" data-e="${id}" ${S.ex[id] ? 'checked' : ''}></label>${id === 'card' && S.ex.card ? `<input class="msg" id="msg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${S.msg.replace(/"/g, '&quot;')}">` : ''}`).join('')}</div><p class="more">Extra ribbon and special accents start at $3. Just ask.</p>`
+};
+function paintPanel(focusSel) { panel.innerHTML = P[S.step](); $$('.step').forEach(b => b.setAttribute('aria-selected', b.dataset.s === S.step)); if (focusSel) { const f = $(focusSel, panel); f && f.focus({ preventScroll: true }); } }
+let shown = total();
+function money() {
+  const t = total(), s = size(), f = s.from ? 'from ' : '';
+  $('#t-name').textContent = $('#bar-name').textContent = `${s.label || s.n} roses`;
+  $('#t-dep').textContent = `50% deposit to start: $${(t / 2).toFixed(2).replace('.00', '')}`;
+  const put = v => { $('#t-price').innerHTML = $('#bar-price').innerHTML = `${f}<i class="cur">$</i>${Math.round(v)}`; };
+  if (calm) put(t); else { const o = { v: shown }; gsap.to(o, { v: t, duration: .45, onUpdate: () => put(o.v), onComplete: () => put(t) }); } shown = t;
+}
+steps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; S.step = b.dataset.s; paintPanel(); if (innerWidth < 781) { const y = $('.panel').getBoundingClientRect().top - steps.getBoundingClientRect().bottom; if (y < 0) scrollBy({ top: y, behavior: calm ? 'auto' : 'smooth' }); } });
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.size) { S.size = d.size; S.paint = {}; drawRoses(true); drawExtras(); paintPanel(`[data-size="${d.size}"]`); money(); }
+  if (d.c) { const i = S.colors.indexOf(d.c); if (i >= 0 && S.colors.length > 1) S.colors.splice(i, 1); else if (i < 0) { if (S.colors.length === 3) S.colors.shift(); S.colors.push(d.c); }
+    S.brush = i >= 0 ? S.colors[S.colors.length - 1] : d.c; S.paint = {}; recolor(); paintPanel(`[data-c="${d.c}"]`); }
+  if (d.w) { S.wrap = d.w; drawWrap(true); paintPanel(`[data-w="${d.w}"]`); }
+  if (d.b) { S.bow = d.b; drawBow(true); paintPanel(`[data-b="${d.b}"]`); }
+});
+panel.addEventListener('change', e => { const id = e.target.dataset.e; if (!id) return; S.ex[id] = e.target.checked; drawExtras(e.target.checked && id); if (id === 'card') paintPanel(e.target.checked ? '#msg' : '[data-e=card]'); money(); });
+panel.addEventListener('input', e => { if (e.target.id !== 'msg') return; S.msg = e.target.value; const t = $('.card-t'); if (t) t.textContent = S.msg || 'Your message'; });
+roses.addEventListener('click', e => { const b = e.target.closest('.r'); if (!b) return; const i = +b.dataset.i; S.paint[i] = S.brush; recolor(i); if (S.step !== 'roses') { S.step = 'roses'; paintPanel(); } });
+
+/* ---------- baskets ---------- */
+const bs = $('.b-sizes');
+const drawB = f => { bs.innerHTML = BASKETS.map(([n, i, p], k) => `<button type="button" class="b-size" role="radio" aria-checked="${k === basket}" data-k="${k}"><b>${n}</b><span>${i}</span><span>$${p}</span></button>`).join(''); if (f) $(`[data-k="${basket}"]`, bs).focus({ preventScroll: true }); };
+drawB();
+bs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; basket = +b.dataset.k; drawB(true); gsap.to('.basket-img', { scale: [.8, .88, .95, 1.02][basket], duration: calm ? 0 : .7, ease: 'back.out(1.6)' }); });
+
+/* ---------- order ---------- */
+const dlg = $('#dlg');
+function mix() { const c = {}; for (let i = 0; i < size().n; i++) { const k = colorAt(i); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]); }
+function lines() {
+  if (orderKind === 'basket') { const [n, i, p] = BASKETS[basket]; return [[`${n} gift basket, ${i}`, '$' + p]]; }
+  const s = size(), cols = s.from ? S.colors.map(c => nm(COLORS, c)).join(', ') : mix().map(([c, n]) => `${n} ${nm(COLORS, c).toLowerCase()}`).join(', ');
+  return [[`${s.name} bouquet, ${s.label || s.n} roses`, `${s.from ? 'from ' : ''}$${s.price}`], [`Colors: ${cols}`, ''], [`${nm(WRAPS, S.wrap)} wrap, ${nm(BOWS, S.bow).toLowerCase()} bow`, ''],
+    ...EXTRAS.filter(e => S.ex[e[0]]).map(e => [e[1] + (e[0] === 'card' && S.msg ? `: "${S.msg}"` : ''), '+$' + e[2]])];
+}
+const sum = () => orderKind === 'basket' ? '$' + BASKETS[basket][2] : `${size().from ? 'from ' : ''}$${total()}`;
+function text() { const n = $('#f-name').value.trim(), d = $('#f-date').value; return `Hi! I'd like to order:\n${lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`).join('\n')}\nTotal: ${sum()}${d ? `\nNeeded by: ${new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : ''}${n ? `\nName: ${n}` : ''}`; }
+const mail = () => $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`;
+const NOTE = $('#dlg-note').textContent;
+function open(kind) {
+  orderKind = kind; $('#dlg-list').innerHTML = ''; lines().forEach(l => { const li = document.createElement('li'); l.forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); $('#dlg-list').append(li); });
+  $('#dlg-total').innerHTML = sum().replace('$', '<i class="cur">$</i>'); $('#dlg-note').textContent = NOTE; const t = new Date(); $('#f-date').min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; mail(); dlg.showModal();
+}
+$('#order').onclick = $('#bar-order').onclick = () => open('bouquet'); $('#order-basket').onclick = () => open('basket');
+$('#f-name').oninput = $('#f-date').oninput = mail;
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('#send-ig').onclick = () => {
+  const t = text();
+  const ok = () => $('#dlg-note').textContent = 'Copied. Paste it in her Instagram messages and hit send.';
+  const old = () => { const a = document.createElement('textarea'); a.value = t; dlg.append(a); a.select(); let y = false; try { y = document.execCommand('copy'); } catch { } a.remove(); y ? ok() : $('#dlg-note').textContent = 'Could not copy on this browser. Use the email link instead.'; };
+  navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old();
+};
+
+/* ---------- first paint + motion ---------- */
+drawBreath(); drawWrap(); drawBow(); drawRoses(false); drawExtras(); paintPanel(); money();
+$('#t-price').innerHTML = $('#bar-price').innerHTML = `<i class="cur">$</i>${total()}`;
+COLORS.forEach(([c]) => { if (!S.colors.includes(c)) requestIdleCallback ? requestIdleCallback(() => { for (let v = 0; v < 4; v++) new Image().src = src(`rose-${c}-${v}`); }) : 0; });
+
+const small = innerWidth < 781;
+const spot = [[7, 20, 92, 0], [23, 9, 62, 3], [78, 12, 100, 4], [91, 34, 70, 1], [15, 52, 74, 6], [84, 60, 58, 7], [31, 78, 66, 9]], front = [[31, 88, 130, 2], [66, 78, 110, 10], [95, 8, 150, 11]];
+[[spot, '.petals:not(.petals-front)', 0], [front, '.petals-front', 1]].forEach(([l, sel, f]) => { $(sel).innerHTML = l.map(([x, y, w, k], i) => `<span data-d="${f ? 1.8 : .5 + (i % 3) * .3}" style="left:${x}%;top:${y}%;width:${small ? w * .55 : w}px;${f ? 'filter:blur(3px)' : ''}"><img src="${src('petal-' + k)}" alt="" style="rotate:${i * 47}deg"></span>`).join(''); });
+
+if (!calm) {
+  gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
+  gsap.from('.hero-bouquet', { y: 140, rotation: -5, opacity: 0, duration: 1.3, ease: 'power3.out' });
+  gsap.from('.petals span', { y: -260, opacity: 0, duration: 1.8, ease: 'power2.out', stagger: .06 });
+  $$('.petals img').forEach((p, i) => gsap.to(p, { y: i % 2 ? 22 : -22, rotation: '+=' + (i % 2 ? 24 : -20), duration: 3.4 + i * .3, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
+  const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
+  gsap.to('.hero-word', { yPercent: 26, ease: 'none', scrollTrigger: st });
+  if (!small) gsap.to('.hero-bouquet', { rotation: 4, scale: .94, transformOrigin: '50% 100%', ease: 'none', scrollTrigger: { ...st } });
+  $$('.petals span').forEach(s => gsap.to(s, { yPercent: 0, top: '+=' + s.dataset.d * 14 + '%', ease: 'none', scrollTrigger: { ...st } }));
+  if (matchMedia('(hover:hover)').matches) { const q = $$('.petals').map(p => [gsap.quickTo(p, 'x', { duration: .9 }), gsap.quickTo(p, 'y', { duration: .9 })]); $('.hero').addEventListener('pointermove', e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; q.forEach(([a, b], i) => { a(x * (i ? -70 : -26)); b(y * (i ? -50 : -18)); }); }); }
+  ScrollTrigger.create({ trigger: '.stage', start: 'top 78%', once: true, onEnter: () => { A($$('.r>span', roses), [{ scale: 0, y: -70 }, { scale: 1, y: 0, duration: .65, ease: 'back.out(1.5)', stagger: .055 }]); gsap.from('.s-bow', { scale: 0, duration: .7, delay: .75, ease: 'back.out(2)' }); } });
+  gsap.from('.make-row figcaption', { opacity: 0, y: 26, duration: .7, stagger: .25, scrollTrigger: { trigger: '.make-row', start: 'top 45%' } });
+  gsap.from('.basket-img', { y: 110, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.baskets', start: 'top 70%' } });
+  gsap.fromTo('.foot-ribbon', { xPercent: 5 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+}
+gsap.set('.basket-img', { scale: .95 });
+new IntersectionObserver(([e]) => $('#bar').classList.toggle('on', e.isIntersecting), { rootMargin: '-35% 0px -20% 0px' }).observe($('.build-grid'));
+})();
