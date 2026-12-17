@@ -223,7 +223,7 @@ dialog h3{font-size:38px;color:var(--wine)}
   body{font-size:17px}
   .nav{padding:12px 16px}.nav nav{display:none}.nav-logo img{width:64px;height:64px}
   /* phone hero: same layers as desktop (word, bouquet, petals, text left, price right), stacked to fit one screen */
-  .hero{--wt:calc(78px + env(safe-area-inset-top));--wf:calc((100vw - 30px)/2.72);height:100svh;min-height:560px;max-height:1000px;padding:0 16px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 36px auto;grid-template-rows:calc(var(--wt) + var(--wf)*.6) minmax(0,1fr) auto auto auto;grid-template-areas:". . ." "bq bq bq" "h1 h1 pr" "sub sub sub" "b1 b2 b2";column-gap:10px;overflow:hidden}
+  .hero{--wt:calc(78px + env(safe-area-inset-top));--wf:calc((100vw - 30px)/2.72);height:100svh;min-height:560px;max-height:1000px;padding:0 16px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 36px auto;grid-template-rows:calc(var(--wt) + var(--wf)*.84) minmax(0,1fr) auto auto auto;grid-template-areas:". . ." "bq bq bq" "h1 h1 pr" "sub sub sub" "b1 b2 b2";column-gap:10px;overflow:hidden}
   .hero-word{top:var(--wt);font-size:var(--wf)}
   .hero-bouquet{position:relative;grid-area:bq;left:auto;bottom:auto;translate:none;height:calc(100% - 8px);width:auto;max-width:100%;object-fit:contain;justify-self:center;margin-bottom:8px;z-index:1;filter:drop-shadow(0 22px 22px rgba(78,11,31,.22))}
   .hero-left,.hero-right{display:contents}
@@ -281,7 +281,7 @@ dialog h3{font-size:38px;color:var(--wine)}
 /* short phones (iPhone SE etc): tighter hero so the bouquet stays big; compact sticky previews so more options show */
 @media (max-width:780px) and (max-height:720px){
   .nav{padding:8px 16px}.nav-logo img{width:54px;height:54px}.nav .btn-sm{min-height:44px}
-  .hero{--wt:calc(66px + env(safe-area-inset-top));--wf:calc((100vw - 44px)/2.72);grid-template-rows:calc(var(--wt) + var(--wf)*.46) minmax(0,1fr) auto auto auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .hero{--wt:calc(66px + env(safe-area-inset-top));--wf:calc((100vw - 44px)/2.72);grid-template-rows:calc(var(--wt) + var(--wf)*.8) minmax(0,1fr) auto auto auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   .hero-bouquet{height:calc(100% - 4px);margin-bottom:4px}
   .hero-left h1{font-size:clamp(25px,7.2vw,29px)}
   .hero-left p{font-size:15px;line-height:1.35;margin-top:6px}
