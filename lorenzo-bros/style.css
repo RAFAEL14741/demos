@@ -43,7 +43,8 @@ button{cursor:pointer;touch-action:manipulation}
 .floats.front{z-index:4}
 .f{position:absolute;left:0;top:0;will-change:transform}
 .f img{width:100%;filter:drop-shadow(0 26px 26px rgba(0,0,0,.5))}
-.z{position:absolute;padding:0;border:0;background:none;overflow:hidden;--p:0}
+.z{position:absolute;padding:0;border:0;background:none;overflow:hidden;--p:0;pointer-events:none}
+.pin,.z::before{display:none!important}
 .z.out{overflow:visible}
 .z .new,.z .was{position:absolute;inset:0;background-repeat:no-repeat}
 .z .new{background-image:url(img/house-new.webp);clip-path:polygon(0 0,calc(var(--p)*125%) 0,calc(var(--p)*125% - 25%) 100%,0 100%)}
@@ -58,9 +59,9 @@ button{cursor:pointer;touch-action:manipulation}
 .z:focus-visible{outline-offset:-4px}
 .whole{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:6}
 .intro{position:relative;z-index:7;pointer-events:none;transition:opacity .4s}
-.panel{position:relative;z-index:7;min-width:240px;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.panel{position:relative;z-index:7;max-width:340px;gap:10px;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
 .panel.at{align-items:flex-start;text-align:left}
-.panel p{color:var(--mute)}
+.panel p{color:var(--mute);font-size:17px;line-height:1.5;white-space:nowrap}
 .need h3{font-size:clamp(38px,3.2vw,54px);margin-bottom:14px}
 .opt{display:flex;align-items:center;gap:12px;min-height:44px;border:0;background:none;padding:0;font-size:21px;color:var(--mute);transition:color .25s}
 .opt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45;transition:box-shadow .3s,opacity .3s}
@@ -189,7 +190,7 @@ dialog :focus-visible,dialog fieldset input:focus-visible+span{outline:2px solid
   .nav{padding:14px 18px}.nav nav{display:none}
   .fix{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:70px 0 0;min-height:0;overflow:visible}
   .intro{order:1;width:100%;padding:4px 20px 0}.intro h1{font-size:clamp(38px,11.6vw,56px)}
-  .stage{order:2;inset:auto;position:sticky;top:0;z-index:8;height:min(112vw,60svh);padding:0;place-items:end center;background:var(--night)}
+  .stage{order:2;inset:auto;position:relative;z-index:1;height:min(112vw,60svh);padding:0;place-items:end center;background:var(--night)}
   .huge{font-size:22.8vw;top:10px}
   .cam{min-width:0;width:min(96vw,calc(50svh*1.028))}
   .z .new{background-image:url(img/house-new-s.webp)}.cam.hi .z .new{background-image:url(img/house-new.webp)}

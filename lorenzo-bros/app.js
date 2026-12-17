@@ -19,7 +19,7 @@ const cam = $('#cam'), stage = $('#stage'), zones = $('#zones'), panel = $('#pan
 let ready = false;
 
 zones.innerHTML = ROOMS.map(([id, t, r]) => { const [x, y, w, h] = box(r), hh = h * CH, ww = w * CW;
-  return `<button type="button" class="z${id === 'deck' || id === 'walk' ? ' out' : ''}" data-z="${id}" aria-label="Fix: ${t}" aria-pressed="false" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;--tilt:${(Math.atan(.25 * ww / hh / 1.1) * 57.3).toFixed(1)}deg">${id === 'deck' || id === 'walk' ? `<span class="was" style="background-image:url(img/was-${id}.webp)"></span>` : ''}<span class="new" style="background-size:${100 / w}% ${100 / h}%;background-position:${x / (1 - w) * 100}% ${y / (1 - h) * 100}%"></span><span class="pin"></span></button>`; }).join('');
+  return `<div aria-hidden="true" class="z${id === 'deck' || id === 'walk' ? ' out' : ''}" data-z="${id}"  style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;--tilt:${(Math.atan(.25 * ww / hh / 1.1) * 57.3).toFixed(1)}deg">${id === 'deck' || id === 'walk' ? `<span class="was" style="background-image:url(img/was-${id}.webp)"></span>` : ''}<span class="new" style="background-size:${100 / w}% ${100 / h}%;background-position:${x / (1 - w) * 100}% ${y / (1 - h) * 100}%"></span><span class="pin"></span></div>`; }).join('');
 const z = id => $(`[data-z="${id}"]`, zones);
 
 /* ---------- dust: hangs in the light of the old rooms, flies when one gets fixed ---------- */
@@ -46,29 +46,22 @@ function look(id) { // move the camera to a room, or back to the whole house
     o = { x: SW * (side ? .72 : .5) - cx - (x + w / 2 - .5) * cw * s, y: SH * (phone() ? .47 : .53) - cy - (y + h / 2 - .5) * ch * s, scale: s }; }
   gsap.to(cam, { ...o, duration: calm ? 0 : 1.15, ease: 'power3.inOut' }); gsap.to('.huge', { opacity: on ? .12 : 1, duration: .8 });
 }
-const glowUp = () => gsap.to('#fix', { '--lit': S.done.size / ROOMS.length, duration: calm ? 0 : 1.4, delay: calm ? 0 : .5, ease: 'power2.out' });
+const glowUp = () => gsap.to('#fix', { '--lit': 1, duration: calm ? 0 : 1.4, delay: calm ? 0 : .5, ease: 'power2.out' });
 function fix(id) { stop(); S.at = id; const fresh = !S.done.has(id); S.done.add(id); z(id).classList.add('on'); z(id).setAttribute('aria-pressed', 'true'); look(id); if (fresh) { wipe(id, true, 1.15, calm ? 0 : .6); glowUp(); } paint(); }
 function undo(id) { S.done.delete(id); delete S.need[id]; z(id).classList.remove('on'); z(id).setAttribute('aria-pressed', 'false'); wipe(id, false); if (id === 'kitchen') S.look = ''; S.at = null; look(); glowUp(); paint(); }
-zones.addEventListener('click', e => { const b = e.target.closest('.z'); if (b) fix(b.dataset.z); });
+
 whole.onclick = () => { S.at = null; look(); paint(); };
 
-function paint(focus) {
-  const n = S.done.size + S.extra.size, at = S.at && room(S.at), jobs = `${n} ${n === 1 ? 'job' : 'jobs'} on your list`;
-  panel.innerHTML = at ? `<div class="need"><h3>${at[1]}</h3><div class="opts" role="group" aria-label="What does yours need?">${at[3].map(c => `<button type="button" class="opt" data-c="${c}" aria-pressed="${!!(S.need[S.at] || []).includes(c)}">${c}</button>`).join('')}</div></div><div class="go"><button type="button" class="link" data-open>Get a free estimate</button><button type="button" class="quiet" data-undo>Turn it off</button></div>`
-    : n ? `<p>${jobs}</p>${S.done.size < ROOMS.length ? '<button type="button" class="link" data-all>Turn every light on</button>' : '<button type="button" class="link" data-open>Get a free estimate</button>'}` : `<p>Tap a room</p><button type="button" class="link" data-all>Turn every light on</button>`;
-  if (focus) { const f = $(focus, panel); f && f.focus({ preventScroll: true }); }
-  $('#bar-t').textContent = n ? jobs : 'No job too small'; if (ready) { onScroll(); tiles(); }
+function paint() {
+  const n = S.done.size + S.extra.size;
+  $('#bar-t').textContent = n ? `${n} ${n === 1 ? 'job' : 'jobs'} on your list` : 'No job too small'; if (ready) { onScroll(); tiles(); }
 }
-panel.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.c) { const l = S.need[S.at] || (S.need[S.at] = []), i = l.indexOf(d.c); i < 0 ? l.push(d.c) : l.splice(i, 1); paint(`[data-c="${d.c}"]`); }
-  if ('undo' in d) undo(S.at);
-  if ('all' in d) { stop(); S.at = null; look(); ROOMS.filter(r => !S.done.has(r[0])).forEach((r, i) => { S.done.add(r[0]); z(r[0]).classList.add('on'); wipe(r[0], true, .9, i * .2); }); glowUp(); paint(); }
-});
+panel.innerHTML = '<p>Kitchens, baths, floors, decks.<br>Philadelphia and 50 miles around.</p><button type="button" class="link" data-open>Get a free estimate</button>';
 paint();
 
-/* show once how it works, until someone touches it */
-let demo; const stop = () => { if (demo) { demo.kill(); demo = null; ROOMS.forEach(r => { if (!S.done.has(r[0])) wipe(r[0], false); }); } };
-if (!calm) demo = gsap.timeline({ delay: 1.3, repeat: 1, repeatDelay: 1.2 }).call(() => wipe('kitchen', true)).call(() => { if (!S.done.has('kitchen')) wipe('kitchen', false); }, null, 2.7).call(() => wipe('bed', true), null, 3.6).call(() => { if (!S.done.has('bed')) wipe('bed', false); }, null, 6.3);
+/* lights come on room by room, once */
+const stop = () => {};
+ROOMS.forEach((r, i) => wipe(r[0], true, .9, calm ? 0 : 1 + i * .22)); glowUp();
 
 /* ---------- materials float around the house; the ones a room needs fly in when you fix it ---------- */
 // name, x, y (share of the scene), size in px, depth, tilt, layer, phone x, y, size (0 = not on phones), rooms
@@ -101,7 +94,7 @@ function setCab(v) { if (v === K.cab) return; K.cab = v; const old = cabL, n = c
 function setTop(v) { if (v === K.top) return; K.top = v; const old = topL, n = topL = v === 'marble' ? null : layer('top-' + v, 2, 1); (n ? n.decode().catch(() => {}) : Promise.resolve()).then(() => { if (n) sweep(n, HID, ALL); if (old) sweep(old, ALL, GONE, () => old.remove()); }); opts($('#pick-top'), TOPS, 'top', 't-'); }
 opts($('#pick-cab'), CABS, 'cab', ''); opts($('#pick-top'), TOPS, 'top', 't-');
 [['#pick-cab', setCab], ['#pick-top', setTop]].forEach(([q, set]) => $(q).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v); $(`[data-v="${b.dataset.v}"]`, $(q)).focus({ preventScroll: true }); }));
-const quiet = (id, on) => { if (on) S.done.add(id); else { S.done.delete(id); delete S.need[id]; } z(id).classList.toggle('on', on); z(id).setAttribute('aria-pressed', on); wipe(id, on); glowUp(); };
+const quiet = (id, on) => { if (on) S.done.add(id); else { S.done.delete(id); delete S.need[id]; } };
 $('#kit-go').onclick = () => { S.look = `${CABS.find(c => c[0] === K.cab)[1].toLowerCase()} cabinets, ${TOPS.find(c => c[0] === K.top)[1].toLowerCase()} counters`; stop(); if (!S.done.has('kitchen')) quiet('kitchen', true); paint(); openDlg(); };
 
 /* ---------- close-ups: each one goes on the estimate ---------- */
@@ -118,7 +111,7 @@ const onScroll = () => { const r = wp.getBoundingClientRect(), p = (innerHeight 
 addEventListener('scroll', onScroll, { passive: true }); ready = true; onScroll();
 // phones start with the light pictures, then swap to the sharp ones for zooming in
 let sharp = false; const sharpen = () => { if (sharp || !phone()) return; sharp = true; const hi = ['old', 'new'].map(n => { const i = new Image(); i.src = `img/house-${n}.webp`; return i.decode(); }); Promise.all(hi).then(() => { $('.cam source').remove(); cam.classList.add('hi'); }).catch(() => {}); };
-stage.addEventListener('click', sharpen);
+addEventListener('load', () => setTimeout(sharpen, 2500));
 
 /* ---------- before and after ---------- */
 const JOBS = [['kitchen', 'Kitchen', 'Limerick', 1.393, 'New counters and marble backsplash around the same stove'], ['room', 'Paint, floor, patched walls, ceiling fan', '', .555, 'A red room with a worn floor, then grey walls and a new floor'], ['bath', 'Bathroom floor', 'Olney', 1.395, 'Old brown bathroom floor, then new grey tile floor'], ['walk', 'Paver joints refilled', 'Montgomery County', 1.392, 'A paver walkway with open gaps, then filled']];
