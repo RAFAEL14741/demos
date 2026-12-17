@@ -10,18 +10,19 @@
 <meta property="og:description" content="Tap a room and watch the lights come on. Then get a free estimate for yours.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rafael14741.github.io/demos/lorenzo-bros/">
-<meta property="og:image" content="https://rafael14741.github.io/demos/lorenzo-bros/og.jpg?v=5">
+<meta property="og:image" content="https://rafael14741.github.io/demos/lorenzo-bros/og.jpg?v=6">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070D1D">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="preload" href="img/house-old-s.webp" as="image" media="(max-width:780px)">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="nav" id="top">
   <a class="word" href="#top">Lorenzo &amp; Bros</a>
   <nav aria-label="Main"><a href="#kitchen">Design a kitchen</a><a href="#work">Our work</a><a href="#where">Where we go</a></nav>
-  <button class="btn btn-sm" type="button" data-open>Free estimate</button>
+  <button class="link" type="button" data-open>Free estimate</button>
 </header>
 
 <main>
@@ -37,11 +38,10 @@
     </div>
     <div class="shade" aria-hidden="true"></div>
     <div class="floats front" id="ffront" aria-hidden="true"></div>
-    <button class="whole" id="whole" type="button" hidden>See the whole house</button>
+    <button class="link whole" id="whole" type="button" hidden>Back to the house</button>
   </div>
   <div class="intro">
-    <h1 id="h1">No job too small</h1>
-    <p>Tap a room and turn the lights back on. Then we'll come do the real one.</p>
+    <h1 id="h1">No job <br class="d">too small</h1>
   </div>
   <div class="panel" id="panel" aria-live="polite"></div>
 </section>
@@ -50,11 +50,10 @@
   <div class="kit-pic" id="kitpic" role="img" aria-label="A kitchen with an island, marble and brass lights"></div>
   <h2 id="h-kit">Design your kitchen</h2>
   <div class="kit-bar">
-    <div class="pick" id="pick-cab" role="radiogroup" aria-label="Cabinets"></div>
-    <div class="pick" id="pick-top" role="radiogroup" aria-label="Counters"></div>
-    <button class="btn" type="button" id="kit-go">I want this one</button>
+    <p class="kit-name" id="kit-name" aria-live="polite"></p>
+    <div class="swatches"><div class="pick" id="pick-cab" role="radiogroup" aria-label="Cabinets"></div><div class="pick" id="pick-top" role="radiogroup" aria-label="Counters"></div></div>
+    <button class="link" type="button" id="kit-go">Get a price for this one</button>
   </div>
-  <p class="kit-note">An example, so you can pick a look.</p>
 </section>
 
 <section class="all" id="all" aria-labelledby="h-all">
@@ -91,8 +90,7 @@
 <section class="end" id="end" aria-labelledby="h-end">
   <div class="end-glow" aria-hidden="true"></div>
   <h2 id="h-end">Leave the light on.<br>We'll come take a look.</h2>
-  <p>Send us a photo of the job and get a free estimate.</p>
-  <button class="btn btn-big" type="button" data-open>Get a free estimate</button>
+  <button class="link link-big" type="button" data-open>Get a free estimate</button>
   <img class="end-house" id="endhouse" src="img/house-new.webp" width="1884" height="1832" loading="lazy" alt="">
 </section>
 </main>
@@ -102,7 +100,7 @@
   <p><a href="https://www.instagram.com/lorenzobrosllc/" target="_blank" rel="noopener">@lorenzobrosllc</a><a href="mailto:LorenzoandBrosHomeImprovement@gmail.com">LorenzoandBrosHomeImprovement@gmail.com</a><span>Philadelphia, PA</span></p>
 </footer>
 
-<div class="bar" id="bar"><p id="bar-t"></p><button class="btn" type="button" data-open>Free estimate</button></div>
+<button class="bar" id="bar" type="button" data-open><span id="bar-t"></span><span>Free estimate</span></button>
 
 <dialog id="dlg" aria-labelledby="dlg-h">
   <form method="dialog">
@@ -115,12 +113,12 @@
       <label>Your town<input id="f-town" autocomplete="address-level2"></label>
     </div>
     <fieldset><legend>When?</legend><label><input type="radio" name="when" value="As soon as possible" checked><span>ASAP</span></label><label><input type="radio" name="when" value="This month"><span>This month</span></label><label><input type="radio" name="when" value="Just planning"><span>Just planning</span></label></fieldset>
-    <a class="btn btn-full" id="send-ig" href="https://ig.me/m/lorenzobrosllc" target="_blank" rel="noopener">Copy it and open Instagram</a>
+    <a class="send" id="send-ig" href="https://ig.me/m/lorenzobrosllc" target="_blank" rel="noopener">Copy it and open Instagram</a>
     <a class="alt" id="send-mail" href="#">Email it instead</a>
     <p class="note" id="note" role="status">Paste it in the message and add a photo of the job.</p>
   </form>
 </dialog>
 <script src="js/gsap.min.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
