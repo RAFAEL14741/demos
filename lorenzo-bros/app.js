@@ -127,14 +127,23 @@ const A = { e: [2.6, 1.2, 'start'], w: [-2.6, 1.2, 'end'], n: [0, -3, 'middle'],
 $('#map').innerHTML = '<defs><radialGradient id="mg"><stop offset="0" stop-color="#FFB45C" stop-opacity=".42"/><stop offset=".45" stop-color="#8A4A3A" stop-opacity=".22"/><stop offset="1" stop-color="#1B2B5C" stop-opacity=".3"/></radialGradient></defs>' + [50, 35, 20].map(r => `<circle class="r ${r === 50 ? 'r5' : ''}" r="${r}"/>`).join('') + [20, 35, 50].map(r => `<text class="mi" x="${(r - 1.2) * .707}" y="${(r - 1.2) * .707}" text-anchor="end">${r} mi</text>`).join('') + T.map(([n, x, y, j, a]) => `<circle cx="${x}" cy="${-y}" r="${j ? 1.55 : .8}" fill="${j ? '#FFC27D' : '#A3ADC4'}"/>${j ? `<circle cx="${x}" cy="${-y}" r="3.4" fill="#FFB45C" opacity=".28"/>` : ''}<text x="${x + A[a][0]}" y="${-y + A[a][1]}" text-anchor="${A[a][2]}">${n}</text>`).join('');
 
 /* ---------- estimate ---------- */
-const dlg = $('#dlg'), val = s => $(s).value.trim(), rows = () => [...ROOMS.filter(r => S.done.has(r[0])).map(r => [r[1], [r[0] === 'kitchen' && S.look, ...(S.need[r[0]] || []).filter(x => !(r[0] === 'kitchen' && S.look && /Cabinets|Counters/.test(x)))].filter(Boolean).join(', ').toLowerCase()]), ...[...S.extra].map(t => [t, ''])];
-function text() { const l = rows(), m = val('#f-more'), n = val('#f-name'), t = val('#f-town'); return `Hi! I'd like a free estimate.${l.length ? `\n${l.map(r => `- ${r[0]}${r[1] ? `: ${r[1]}` : ''}`).join('\n')}` : ''}${m ? `\nDetails: ${m}` : ''}${t ? `\nTown: ${t}` : ''}\nWhen: ${$('[name=when]:checked').value}${n ? `\nName: ${n}` : ''}`; }
-const mail = () => $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent('Free estimate')}&body=${encodeURIComponent(text())}`, NOTE = $('#note').textContent;
-const openDlg = () => { $('#dlg-list').innerHTML = rows().map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join(''); $('#note').textContent = NOTE; mail(); dlg.showModal(); };
+const dlg = $('#dlg'), val = s => $(s).value.trim();
+const SVC = ['Kitchen', 'Bathroom', 'Painting', 'Floors', 'Counters', 'Plumbing', 'Electrical', 'Windows', 'Decks', 'Brick and masonry', 'Steps and walkway', 'Something else'];
+const MAP = { kitchen: 'Kitchen', bath: 'Bathroom', living: 'Windows', bed: 'Painting', plumb: 'Plumbing', elec: 'Electrical', deck: 'Decks', walk: 'Steps and walkway' };
+const pick = new Set();
+function text() {
+  const l = SVC.filter(s => pick.has(s)), m = val('#f-more'), n = val('#f-name'), ph = val('#f-phone'), t = val('#f-town'), w = $('[name=when]:checked');
+  return ['Hello Lorenzo & Bros,', '', l.length ? 'I would like a free estimate for:' : 'I would like a free estimate.', ...l.map(s => `• ${s}${s === 'Kitchen' && S.look ? ` (${S.look})` : ''}`),
+    ...(m ? ['', `Details: ${m}`] : []), '', ...(t ? [`Location: ${t}`] : []), ...(w ? [`Timing: ${w.value}`] : []), ...(ph ? [`Phone: ${ph}`] : []), '', 'Thank you,', n || ''].join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+const mail = () => { const t = text(); $('#prev').textContent = t; $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent('Free estimate request' + (val('#f-town') ? ' – ' + val('#f-town') : ''))}&body=${encodeURIComponent(t)}`; }, NOTE = $('#note').textContent;
+const chips = () => { $('#svc').innerHTML = SVC.map(s => `<button type="button" aria-pressed="${pick.has(s)}">${s}</button>`).join(''); const k = pick.has('Kitchen') && S.look; $('#look').hidden = !k; if (k) $('#look').innerHTML = `Kitchen look you picked: <b>${S.look}</b>`; mail(); };
+$('#svc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.textContent; pick.has(s) ? pick.delete(s) : pick.add(s); chips(); });
+const openDlg = () => { S.done.forEach(id => MAP[id] && pick.add(MAP[id])); S.extra.forEach(t => SVC.includes(t) && pick.add(t)); chips(); $('#note').textContent = NOTE; dlg.showModal(); $('#dlg-h').focus(); dlg.scrollTop = 0; };
 document.addEventListener('click', e => { if (e.target.closest('[data-open]')) openDlg(); });
 new IntersectionObserver(([e]) => e.isIntersecting && $('#end').classList.add('on'), { threshold: .3 }).observe($('#end'));
 dlg.addEventListener('input', mail); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-$('#send-ig').onclick = () => { const t = text(), ok = () => $('#note').textContent = 'Copied. Paste it in the message and add a photo of the job.';
+$('#send-ig').onclick = () => { const t = text(), ok = () => $('#note').textContent = 'Message copied. Paste it in the Instagram chat that just opened.';
   const old = () => { const a = document.createElement('textarea'); a.value = t; dlg.append(a); a.select(); let y = false; try { y = document.execCommand('copy'); } catch { } a.remove(); y ? ok() : $('#note').textContent = 'Could not copy on this browser. Use the email link instead.'; };
   navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old(); };
 })();

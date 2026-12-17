@@ -10,13 +10,13 @@
 <meta property="og:description" content="Tap a room and watch the lights come on. Then get a free estimate for yours.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rafael14741.github.io/demos/lorenzo-bros/">
-<meta property="og:image" content="https://rafael14741.github.io/demos/lorenzo-bros/og.jpg?v=7">
+<meta property="og:image" content="https://rafael14741.github.io/demos/lorenzo-bros/og.jpg?v=8">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070D1D">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/house-old-s.webp" as="image" media="(max-width:780px)">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="nav" id="top">
@@ -103,22 +103,27 @@
 <button class="bar" id="bar" type="button" data-open><span id="bar-t"></span><span>Free estimate</span></button>
 
 <dialog id="dlg" aria-labelledby="dlg-h">
-  <form method="dialog">
-    <button class="x" aria-label="Close" value="close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <h3 id="dlg-h">Your free estimate</h3>
-    <ul id="dlg-list"></ul>
-    <label>Tell us more<textarea id="f-more" rows="2" maxlength="300" placeholder="What's going on with it?"></textarea></label>
-    <div class="two">
-      <label>Your name<input id="f-name" autocomplete="name"></label>
-      <label>Your town<input id="f-town" autocomplete="address-level2"></label>
-    </div>
-    <fieldset><legend>When?</legend><label><input type="radio" name="when" value="As soon as possible" checked><span>ASAP</span></label><label><input type="radio" name="when" value="This month"><span>This month</span></label><label><input type="radio" name="when" value="Just planning"><span>Just planning</span></label></fieldset>
-    <a class="send" id="send-ig" href="https://ig.me/m/lorenzobrosllc" target="_blank" rel="noopener">Copy it and open Instagram</a>
-    <a class="alt" id="send-mail" href="#">Email it instead</a>
-    <p class="note" id="note" role="status">Paste it in the message and add a photo of the job.</p>
+  <form method="dialog" id="est">
+    <header class="d-head">
+      <p class="eyebrow">Free estimate</p>
+      <h3 id="dlg-h" tabindex="-1">Tell us about the job</h3>
+      <button class="x" aria-label="Close" value="close"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </header>
+    <section class="d-step"><h4><i>1</i>What do you need?</h4><p class="hint">Pick all that apply.</p><div class="svc" id="svc" role="group" aria-label="Services"></div><p class="look" id="look" hidden></p></section>
+    <section class="d-step"><h4><i>2</i>The details</h4>
+      <label>What's going on? <em>Optional</em><textarea id="f-more" rows="3" maxlength="400" placeholder="Example: old kitchen, want new cabinets and counters, about 12 feet of wall"></textarea></label>
+      <div class="when" role="radiogroup" aria-labelledby="when-l"><span id="when-l">When would you like to start? <em>Optional</em></span><div><label><input type="radio" name="when" value="As soon as possible"><span>As soon as possible</span></label><label><input type="radio" name="when" value="Within a month"><span>Within a month</span></label><label><input type="radio" name="when" value="Just getting prices"><span>Just getting prices</span></label></div></div>
+    </section>
+    <section class="d-step"><h4><i>3</i>Your info</h4>
+      <div class="two"><label>Name<input id="f-name" autocomplete="name"></label><label>Phone <em>Optional</em><input id="f-phone" type="tel" autocomplete="tel" inputmode="tel"></label></div>
+      <label>Town or ZIP code<input id="f-town" autocomplete="postal-code"></label>
+    </section>
+    <details class="prev"><summary>See the message we'll send</summary><pre id="prev"></pre></details>
+    <div class="d-go"><a class="send" id="send-ig" href="https://ig.me/m/lorenzobrosllc" target="_blank" rel="noopener">Send on Instagram</a><a class="send ghost" id="send-mail" href="#">Send by email</a></div>
+    <p class="note" id="note" role="status">Instagram: we copy your message, you paste it in the chat. Add a photo if you can.</p>
   </form>
 </dialog>
 <script src="js/gsap.min.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
