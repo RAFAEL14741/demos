@@ -105,7 +105,7 @@ rail.addEventListener('click', e => { const b = e.target.closest('.tile'); if (!
 
 /* ---------- their real windows go in as you scroll ---------- */
 const wp = $('#winpic');
-const onScroll = () => { const r = wp.getBoundingClientRect(), vh = phone() ? innerHeight - 96 : innerHeight, w = Math.max(0, Math.min(1, phone() ? (vh - r.top - r.height * .15) / (r.height * .85) : (vh * .82 - r.top) / (r.height * .75))); wp.style.setProperty('--w', calm ? (w > .3 ? 1 : 0) : w.toFixed(3));
+const onScroll = () => { const r = wp.getBoundingClientRect(), vh = phone() ? innerHeight - 96 : innerHeight, w = Math.max(0, Math.min(1, phone() ? (vh - r.bottom) / Math.max(180, vh - r.height - innerHeight * .1) : (vh * .82 - r.top) / (r.height * .75))); wp.style.setProperty('--w', calm ? (w > .3 ? 1 : 0) : w.toFixed(3));
   if (!calm) { const kr = kp.parentNode.getBoundingClientRect(); if (kr.top < innerHeight && kr.bottom > 0) kp.style.transform = `translateY(${(kr.top / innerHeight * -5).toFixed(2)}%)`; $$('.tile', rail).forEach(e => { const q = e.getBoundingClientRect(); if (q.top < innerHeight && q.bottom > 0) e.firstChild.style.transform = `translateY(${((q.top + q.height / 2 - innerHeight / 2) / innerHeight * -14).toFixed(2)}%)`; }); }
   $('#bar').classList.toggle('up', (S.done.size + S.extra.size > 0 || scrollY > innerHeight * .25) && $('.end').getBoundingClientRect().top > innerHeight * .75); };
 addEventListener('scroll', onScroll, { passive: true }); ready = true; onScroll();
