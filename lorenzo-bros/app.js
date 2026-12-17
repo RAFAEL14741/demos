@@ -54,7 +54,7 @@ whole.onclick = () => { S.at = null; look(); paint(); };
 
 function paint() {
   const n = S.done.size + S.extra.size;
-  $('#bar-t').textContent = n ? `${n} ${n === 1 ? 'job' : 'jobs'} on your list` : 'No job too small'; if (ready) { onScroll(); tiles(); }
+  $('#bar-t').textContent = n ? `${n} ${n === 1 ? 'job' : 'jobs'} on your list` : 'Takes 1 minute'; if (ready) { onScroll(); tiles(); }
 }
 panel.innerHTML = '<p>Kitchens, baths, floors, decks.<br>Philadelphia and 50 miles around.</p><button type="button" class="link" data-open>Get a free estimate</button>';
 paint();
@@ -104,8 +104,8 @@ function tiles() { TILES.forEach(([id, t, r]) => $(`[data-t="${id}"]`, rail).set
 rail.addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; stop(); const [, t, r] = TILES.find(x => x[0] === b.dataset.t); if (r) quiet(r, !S.done.has(r)); else S.extra.has(t) ? S.extra.delete(t) : S.extra.add(t); paint(); });
 
 /* ---------- their real windows go in as you scroll ---------- */
-const wp = $('#winpic'), panes = $$('i', wp); panes.forEach(p => { const c = getComputedStyle(p), v = n => parseFloat(c.getPropertyValue(n)) / 100, w = v('--w'), h = v('--h'); p.style.background = `url(img/win-a.webp) ${v('--x') / (1 - w) * 100}% ${v('--y') / (1 - h) * 100}%/${100 / w}% ${100 / h}% no-repeat`; });
-const onScroll = () => { const r = wp.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight * .55 + r.height * .5); panes.forEach((e, i) => e.classList.toggle('in', p > .5 + i * .12)); wp.classList.toggle('all', p > 1.02);
+const wp = $('#winpic');
+const onScroll = () => { const r = wp.getBoundingClientRect(), w = Math.max(0, Math.min(1, (innerHeight * .82 - r.top) / (r.height * .75))); wp.style.setProperty('--w', calm ? (w > .3 ? 1 : 0) : w.toFixed(3));
   if (!calm) { const kr = kp.parentNode.getBoundingClientRect(); if (kr.top < innerHeight && kr.bottom > 0) kp.style.transform = `translateY(${(kr.top / innerHeight * -5).toFixed(2)}%)`; $$('.tile', rail).forEach(e => { const q = e.getBoundingClientRect(); if (q.top < innerHeight && q.bottom > 0) e.firstChild.style.transform = `translateY(${((q.top + q.height / 2 - innerHeight / 2) / innerHeight * -14).toFixed(2)}%)`; }); }
   $('#bar').classList.toggle('up', (S.done.size + S.extra.size > 0 || scrollY > innerHeight * .25) && $('.end').getBoundingClientRect().top > innerHeight * .75); };
 addEventListener('scroll', onScroll, { passive: true }); ready = true; onScroll();
