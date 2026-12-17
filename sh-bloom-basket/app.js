@@ -240,7 +240,7 @@ window.SHB = { colors: () => S.colors, basketColors: () => ({ red: ['red', 'burg
 /* ---------- first paint + motion ---------- */
 drawBreath(); drawWrap(); drawBow(); drawRoses(false); drawExtras(); paintPanel(); money();
 $('#t-price').innerHTML = $('#bar-price').innerHTML = `<i class="cur">$</i>${total()}`;
-COLORS.forEach(([c]) => { if (!S.colors.includes(c)) requestIdleCallback ? requestIdleCallback(() => { for (let v = 0; v < 4; v++) new Image().src = src(`rose-${c}-${v}`); }) : 0; });
+COLORS.forEach(([c]) => { if (!S.colors.includes(c)) (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => { for (let v = 0; v < 4; v++) new Image().src = src(`rose-${c}-${v}`); }); });
 
 const small = innerWidth < 781;
 const spot = [[7, 20, 92, 0], [23, 9, 62, 3], [78, 12, 100, 4], [91, 34, 70, 1], [15, 52, 74, 6], [77, 50, 58, 7], [31, 78, 66, 9]], front = [[31, 88, 130, 2], [66, 78, 110, 10], [95, 8, 150, 11]];
