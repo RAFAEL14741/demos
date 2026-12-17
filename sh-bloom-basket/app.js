@@ -108,7 +108,7 @@ panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.size) { S.size = d.size; S.paint = {}; drawRoses(true); drawExtras(); paintPanel(`[data-size="${d.size}"]`); money(); }
   if (d.c) { const i = S.colors.indexOf(d.c); if (i >= 0 && S.colors.length > 1) S.colors.splice(i, 1); else if (i < 0) { if (S.colors.length === 3) S.colors.shift(); S.colors.push(d.c); }
-    S.brush = i >= 0 ? S.colors[S.colors.length - 1] : d.c; S.paint = {}; recolor(); paintPanel(`[data-c="${d.c}"]`); }
+    S.brush = i >= 0 ? S.colors[S.colors.length - 1] : d.c; S.paint = {}; recolor(); if (i < 0 && SHB.burst) SHB.burst(d.c); paintPanel(`[data-c="${d.c}"]`); }
   if (d.w) { S.wrap = d.w; drawWrap(true); paintPanel(`[data-w="${d.w}"]`); }
   if (d.b) { S.bow = d.b; drawBow(true); paintPanel(`[data-b="${d.b}"]`); }
 });
@@ -198,7 +198,7 @@ bpanel.addEventListener('click', e => {
   if (d.set) { const s = SETS[d.set]; B.has = [...s[1]]; B.bear = s[2]; $$('.bi', bitems).forEach(x => x.remove()); drawBasket(true); paintB(`[data-set="${d.set}"]`); }
   if (d.bear) { B.bear = d.bear; drawBasket(); paintB(`[data-bear="${d.bear}"]`); }
   if (d.p) { B.paper = d.p; drawBasket(); paintB(`[data-p="${d.p}"]`); }
-  if (d.b) { B.bow = d.b; drawBasket(); if (!calm) gsap.fromTo('.b-bow', { scale: .6, rotation: -6 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2)' }); paintB(`[data-b="${d.b}"]`); }
+  if (d.b) { B.bow = d.b; drawBasket(); if (!calm) gsap.fromTo('.b-bow', { scale: .6, rotation: -6 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2)' }); if (SHB.burstBasket) SHB.burstBasket(); paintB(`[data-b="${d.b}"]`); }
   if (d.say) { B.msg = d.say; drawBasket(); paintB(`[data-say="${d.say}"]`); }
 });
 bpanel.addEventListener('input', e => { if (e.target.id === 'bmsg') { B.msg = e.target.value; drawBasket(); } if (e.target.id === 'bmore') B.more = e.target.value; });
@@ -232,6 +232,9 @@ $('#send-ig').onclick = () => {
   const old = () => { const a = document.createElement('textarea'); a.value = t; dlg.append(a); a.select(); let y = false; try { y = document.execCommand('copy'); } catch { } a.remove(); y ? ok() : $('#dlg-note').textContent = 'Could not copy on this browser. Use the email link instead.'; };
   navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old();
 };
+
+/* what motion.js needs to know */
+window.SHB = { colors: () => S.colors, basketColors: () => ({ red: ['red', 'burgundy'], white: ['white', 'babypink'], royalblue: ['babyblue', 'royalblue'], babypink: ['babypink', 'white'], black: ['burgundy', 'red'] }[B.bow] || ['burgundy', 'babypink']) };
 
 /* ---------- first paint + motion ---------- */
 drawBreath(); drawWrap(); drawBow(); drawRoses(false); drawExtras(); paintPanel(); money();
