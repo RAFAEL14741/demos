@@ -335,6 +335,7 @@ const inView = new Set(), io = new IntersectionObserver(es => { es.forEach(e => 
 $$('.build-grid').forEach(g => io.observe(g));
 
 /* ---------- "have a picture?" : skip the builder, send a reference photo ---------- */
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#picture').classList.add('in'); o.disconnect(); } }, { threshold: .3 }).observe($('#picture'));
 const idlg = $('#idea');
 function itext() {
   const k = $('[name=ikind]:checked', idlg).value, n = $('#i-name').value.trim(), d = $('#i-date').value, bud = $('#i-budget').value.trim(), x = $('#i-notes').value.trim();

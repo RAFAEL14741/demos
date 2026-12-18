@@ -338,3 +338,31 @@ dialog h3{font-size:38px;color:var(--wine)}
 .idea-tip{background:var(--blush);border-radius:12px;padding:12px 14px;font-size:16px;margin:-4px 0 16px;line-height:1.4}
 #i-ig{margin-top:10px}
 #idea-h:focus{outline:none}
+/* big "already have a picture?" section */
+.pic{background:var(--wine);color:#FBF4F1;padding:clamp(70px,9vw,140px) var(--pad);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(40px,6vw,110px);align-items:center;overflow:hidden}
+.pic h2{color:#FBF4F1;font-size:clamp(46px,6.4vw,104px);line-height:.95;margin:10px 0 18px}
+.pic-kicker{text-transform:uppercase;letter-spacing:.16em;font-size:14px;font-weight:500;color:var(--petal)}
+.pic-lede{font-size:clamp(19px,1.6vw,24px);color:#f1dcd8;max-width:30ch}
+.pic-steps{list-style:none;padding:0;margin:30px 0 34px;display:grid;gap:14px}
+.pic-steps li{display:flex;align-items:center;gap:16px;font-size:19px}
+.pic-steps b{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(251,244,241,.12);border:1px solid rgba(251,244,241,.35);font-weight:500}
+.pic-btn{background:#FBF4F1;color:var(--wine);min-height:62px;padding:0 38px;font-size:20px}
+@media (hover:hover){.pic-btn:hover{background:var(--petal)}}
+.pic-alt{display:block;margin-top:14px;padding:8px 0;border:0;background:none;color:#f1dcd8;font:inherit;font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.pic-phone{justify-self:center;width:min(340px,100%);aspect-ratio:9/17;border-radius:44px;background:#FBF4F1;border:10px solid #22060f;box-shadow:0 40px 80px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;rotate:3deg}
+.pp-top{display:flex;align-items:center;gap:10px;padding:26px 16px 12px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:500}
+.pp-top img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fff}
+.pp-chat{flex:1;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:8px;padding:16px 14px 22px}
+.pp-img{width:68%;aspect-ratio:.8;object-fit:cover;border-radius:18px}
+.pp-msg{background:#2f7cf6;color:#fff;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:15px;line-height:1.35;max-width:85%}
+.pp-sent{font-size:12px;color:var(--mute)}
+.pic .pp-img,.pic .pp-msg,.pic .pp-sent{opacity:0;translate:0 16px;transition:opacity .5s,translate .6s cubic-bezier(.2,.8,.2,1)}
+.pic.in .pp-img,.pic.in .pp-msg,.pic.in .pp-sent{opacity:1;translate:0 0}
+.pic.in .pp-msg{transition-delay:.45s}.pic.in .pp-sent{transition-delay:.9s}
+@media (prefers-reduced-motion:reduce){.pic .pp-img,.pic .pp-msg,.pic .pp-sent{opacity:1;translate:none;transition:none}}
+@media (max-width:780px){
+  .pic{grid-template-columns:1fr;padding:64px 22px 70px;gap:44px}
+  .pic h2{font-size:clamp(44px,13vw,60px)}
+  .pic-btn{width:100%}.pic-alt{margin-inline:auto}
+  .pic-phone{width:min(270px,78vw);rotate:2deg}
+}
