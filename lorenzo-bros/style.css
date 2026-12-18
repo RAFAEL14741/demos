@@ -307,3 +307,5 @@ dialog :focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .q-foot.q-static{position:static;margin-bottom:0;padding-bottom:0;background:none}
 .q-static .note{min-height:2.8em}
 .q-back:focus:not(:focus-visible),.x:focus:not(:focus-visible){outline:none}
+.callnow{display:none}
+@media (max-width:780px){.callnow:not([hidden]){position:fixed;right:10px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:26px;background:var(--lamp);color:#1a1206;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}.q-open .callnow{display:none}}

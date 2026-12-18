@@ -3,6 +3,8 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, phone = () => innerWidth < 781;
 const MAIL = 'LorenzoandBrosHomeImprovement@gmail.com', IG = 'lorenzobrosllc';
+// TODO(owner): Lorenzo's phone, digits only like '2155550123'. Once it's here the 'Text us' button and the phone 'Call' button turn on by themselves.
+const PHONE = '';
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /* ---------- one list of services, used by the cards on the page, the quiz and the message ---------- */
@@ -155,7 +157,7 @@ function show(focus = true) {
   if (s === 'done') { const sub = `Free estimate request: ${SVC.filter(x => pick.has(x[0])).map(x => x[1]).join(', ')} (${AN.zip})`;
     const row = (k, v) => v ? `<li><span>${k}</span><b>${esc(v)}</b></li>` : '';
     html = `<h3 tabindex="-1">Check it, then send it</h3><p class="q-sub">Nothing is sent until you tap a button below.</p><ul class="sum">${row('Job', SVC.filter(x => pick.has(x[0])).map(x => x[1]).join(', '))}${pick.has('kitchen') ? row('Kitchen look', kitLook) : ''}${row('Size', AN.size)}${row('When', AN.when)}${row('Property', AN.own)}${row('ZIP', AN.zip + (near(AN.zip) ? '' : ' (outside usual area)'))}${row('Notes', AN.note)}${row('Name', AN.name)}${row('Phone', fmtPhone(AN.phone))}${row('Email', AN.email)}</ul>
-      <div class="q-foot q-static"><a class="next" id="send-ig" href="https://ig.me/m/${IG}" target="_blank" rel="noopener">Send on Instagram</a><a class="next ghost" id="send-mail" href="mailto:${MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}">Send by email</a><p class="note" id="note" role="status">Instagram: we copy your request, you paste it in the chat.</p></div>`; }
+      <div class="q-foot q-static">${PHONE ? `<a class="next" id="send-sms" href="sms:+1${PHONE}?&body=${encodeURIComponent(text())}">Text us the request</a>` : ''}<a class="next${PHONE ? ' ghost' : ''}" id="send-ig" href="https://ig.me/m/${IG}" target="_blank" rel="noopener">Send on Instagram</a><a class="next ghost" id="send-mail" href="mailto:${MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}">Send by email</a><p class="note" id="note" role="status">Instagram: we copy your request, you paste it in the chat.</p></div>`; }
   qb.innerHTML = `<div class="q-in">${html}</div>`; qb.firstChild.style.display = 'contents'; qb.scrollTop = 0; zipNote(); if (focus) $('h3', qb).focus({ preventScroll: true });
 }
 const go = d => { if (d > 0 && !check()) return; step = Math.max(0, Math.min(STEPS.length - 1, step + d)); show(); };
@@ -187,6 +189,7 @@ qb.addEventListener('click', e => {
   if (copyOld(t)) ok(); else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fail); else fail();
 });
 document.addEventListener('click', e => { if (e.target.closest('[data-open]')) openDlg(false); });
+if (PHONE) { const c = $('#callnow'); c.href = `tel:+1${PHONE}`; c.hidden = false; }
 new IntersectionObserver(([e]) => e.isIntersecting && $('#end').classList.add('on'), { threshold: .3 }).observe($('#end'));
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 })();

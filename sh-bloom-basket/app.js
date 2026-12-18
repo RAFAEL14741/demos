@@ -276,7 +276,7 @@ function text() {
   return [`Hi! I'd like to order from your website:`, ...lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`),
     `Total: ${sum()} (50% deposit: ${from()}${dollars(amount() / 2)})`, when && `Needed by: ${when}`, `Getting it: ${$('[name=get]:checked').value}`, n && `Name: ${n}`, x && `Notes: ${x}`].filter(Boolean).join('\n');
 }
-const mail = () => { $('#send-sms').href = `sms:+12678041344?&body=${encodeURIComponent(text())}`; $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`; };
+const mail = () => { $('#send-sms').href = `sms:+12675368998?&body=${encodeURIComponent(text())}`; $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`; };
 const NOTE = $('#dlg-note').textContent;
 function open(kind) {
   orderKind = kind; $('#dlg-list').innerHTML = ''; lines().forEach(l => { const li = document.createElement('li'); l.forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); $('#dlg-list').append(li); });
