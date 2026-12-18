@@ -60,7 +60,7 @@ BL.burst = c => bouquet.burst(c); BL.burstBasket = () => { const c = BL.basketCo
 /* her real photos drift by on their own, quicker with the scroll; they wait while someone touches or points at them */
 const row = document.querySelector('.real-row'); let half = 0, pos = 0, hold = 0, seen = false;
 if (row) {
-  const own = [...row.children]; own.forEach(i => i.loading = 'eager'); own.forEach(i => { const c = i.cloneNode(); c.alt = ''; c.setAttribute('aria-hidden', 'true'); row.append(c); }); row.classList.add('drift');
+  const own = [...row.children]; own.forEach(i => { const c = i.cloneNode(); c.alt = ''; c.setAttribute('aria-hidden', 'true'); row.append(c); }); row.classList.add('drift');
   const m = () => half = row.children[own.length].offsetLeft - row.children[0].offsetLeft; m(); new ResizeObserver(m).observe(row);
   new IntersectionObserver(([e]) => seen = e.isIntersecting).observe(row);
   const wait = s => () => { hold = s; }; row.addEventListener('pointerenter', wait(1e9)); row.addEventListener('pointerleave', wait(.4)); row.addEventListener('touchstart', wait(1e9), { passive: true }); row.addEventListener('touchend', wait(2.5), { passive: true }); row.addEventListener('touchcancel', wait(2.5), { passive: true });

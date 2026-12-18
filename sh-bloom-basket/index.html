@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F3DFDB">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
 <section class="hero" aria-labelledby="h1">
   <div class="hero-word" aria-hidden="true">Bloom</div>
   <div class="petals" aria-hidden="true"></div>
-  <img class="hero-bouquet" src="img/hero.webp" width="1180" height="1650" alt="Bouquet of burgundy, red and blush satin ribbon roses wrapped in blush paper with a burgundy bow" fetchpriority="high">
+  <img class="hero-bouquet" src="img/hero.webp" srcset="img/hero-m.webp 700w, img/hero.webp 1180w" sizes="(max-width:780px) 72vw, 42vw" width="1180" height="1650" alt="Bouquet of burgundy, red and blush satin ribbon roses wrapped in blush paper with a burgundy bow" fetchpriority="high">
   <div class="petals petals-front" aria-hidden="true"></div>
   <div class="hero-left">
     <h1 id="h1">Fall in love with something that lasts</h1>
@@ -132,39 +132,43 @@
 <footer class="foot">
   <img class="foot-ribbon" src="img/swirl.webp" alt="" loading="lazy">
   <div class="foot-in">
-    <img class="foot-logo" src="img/logo.webp" width="260" height="260" loading="lazy" alt="S.H Bloom and Basket Co, flowers, gifts, more">
+    <img class="foot-logo" src="img/logo-f.webp" width="260" height="260" loading="lazy" alt="S.H Bloom and Basket Co, flowers, gifts, more">
     <div>
       <p class="foot-big">Tell us who it's for.</p>
       <p class="foot-links"><a href="https://www.instagram.com/s.hbloomandbasketco/" target="_blank" rel="noopener">@s.hbloomandbasketco</a><a href="mailto:shbloomandbasketco@gmail.com">shbloomandbasketco@gmail.com</a><span>Philadelphia, PA</span></p>
-      <p class="foot-small">A 50% deposit starts your order.</p>
+      <p class="foot-small">Build it above, send it by DM or email, and she'll confirm the price. A 50% deposit starts your order.</p>
     </div>
   </div>
 </footer>
 
+<div class="btoast" id="btoast" role="status" hidden></div>
 <div class="bar" id="bar"><p><span id="bar-name"></span><b id="bar-price"></b></p><button class="btn" type="button" id="bar-order">Send my order</button></div>
 
 <dialog id="dlg" aria-labelledby="dlg-h">
-  <form method="dialog">
-    <button class="x" aria-label="Close" value="close">
+  <form>
+    <button class="x" type="button" aria-label="Close">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
     </button>
     <h3 id="dlg-h">Your order</h3>
     <ul id="dlg-list"></ul>
     <p class="dlg-total"><span>Total</span><b id="dlg-total"></b></p>
+    <p class="dlg-dep" id="dlg-dep"></p>
     <div class="fields">
       <label>Your name<input id="f-name" autocomplete="name"></label>
       <label>Day you need it<input id="f-date" type="date"></label>
-      <fieldset><legend>How do you want to get it?</legend><label><input type="radio" name="get" value="Pickup" checked><span>Pickup</span></label><label><input type="radio" name="get" value="Delivery, if you can"><span>Ask about delivery</span></label></fieldset>
+      <fieldset><legend>How do you want to get it?</legend><label><input type="radio" name="get" value="Pickup" checked><span>Pickup</span></label><label><input type="radio" name="get" value="Delivery, if you deliver to me"><span>Ask about delivery</span></label></fieldset>
+      <label class="wide">Anything else? <small>(optional)</small><textarea id="f-notes" rows="2" maxlength="300" placeholder="Exact number of roses, another color, a budget..."></textarea></label>
     </div>
     <a class="btn btn-full" id="send-ig" href="https://ig.me/m/s.hbloomandbasketco" target="_blank" rel="noopener">Copy order and open Instagram</a>
+    <textarea id="dlg-copy" class="copy" readonly hidden aria-label="Your order text"></textarea>
     <a class="alt" id="send-mail" href="#">Email it instead</a>
-    <p class="dlg-note" id="dlg-note" role="status">Paste it in the message and hit send. She'll confirm the price and the 50% deposit.</p>
+    <p class="dlg-note" id="dlg-note" role="status">Paste it in her messages and hit send. She'll reply to confirm the price and the deposit.</p>
   </form>
 </dialog>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
-<script src="app.js?v=7"></script>
-<script src="motion.js?v=5"></script>
+<script src="app.js?v=8"></script>
+<script src="motion.js?v=6"></script>
 </body>
 </html>

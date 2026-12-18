@@ -8,18 +8,25 @@ const SIZES = [
   { id: 'small', name: 'Small', n: 5, price: 25 }, { id: 'medium', name: 'Medium', n: 8, price: 40 },
   { id: 'large', name: 'Large', n: 12, price: 60 }, { id: 'deluxe', name: 'Deluxe', n: 18, price: 90 },
   { id: 'custom', name: 'Custom', n: 24, label: '20+', price: 100, from: true }];
+const PER_ROSE = 5, CUSTOM_MIN = 20, CUSTOM_MAX = 100, CUSTOM_STEP = 5; // big bouquets: $5 a rose, same as every size above
 const COLORS = [['red', 'Red'], ['burgundy', 'Burgundy'], ['babypink', 'Baby pink'], ['peach', 'Peach'], ['yellow', 'Yellow'], ['green', 'Green'], ['babyblue', 'Baby blue'], ['royalblue', 'Royal blue'], ['lightpurple', 'Light purple'], ['darkpurple', 'Dark purple'], ['white', 'White']];
 const WRAPS = [['blush', 'Blush'], ['white', 'White'], ['burgundy', 'Burgundy'], ['red', 'Red'], ['black', 'Black'], ['special', 'Special print']];
 const BOWS = [['burgundy', 'Burgundy'], ['red', 'Red'], ['babypink', 'Baby pink'], ['white', 'White'], ['royalblue', 'Royal blue'], ['black', 'Black']];
 const EXTRAS = [['diamonds', 'Diamonds in the roses', 5, 'crystal'], ['butterflies', 'Gold butterflies', 3, 'butterfly'], ['bear', 'Mini teddy bear', 8, 'bear'], ['card', 'Card with your message', 2, 'card'], ['box', 'Premium gift box', 6, 'giftbox']];
-const BASKETS = [['Small', '5+ items', 35], ['Medium', '5 to 7 items', 50], ['Large', '8 to 10 items', 75], ['Deluxe', '10+ items', 100]];
-const STEPS = [['size', 'Size', 'rose-red-0'], ['roses', 'Colors', 'rose-babypink-1'], ['wrap', 'Wrap', 'wrap-blush-thumb'], ['bow', 'Ribbon', 'bow-burgundy'], ['extras', 'Extras', 'bear']];
+// each size holds a set number of items, and the max is enforced in the builder. Deluxe max = every item on the list
+const BASKETS = [{ name: 'Small', min: 1, max: 4, price: 35 }, { name: 'Medium', min: 5, max: 7, price: 50 }, { name: 'Large', min: 8, max: 10, price: 75 }, { name: 'Deluxe', min: 11, max: 14, price: 100 }];
+const bLabel = b => b.min <= 1 ? `Up to ${b.max} items` : `${b.min} to ${b.max} items`;
+const STEPS = [['size', 'Size', 'rose-red-0'], ['roses', 'Colors', 'rose-babypink-1'], ['wrap', 'Wrap', 'wrap-blush-thumb'], ['bow', 'Bow', 'bow-burgundy'], ['extras', 'Extras', 'bear']];
 const nm = (l, id) => l.find(x => x[0] === id)[1];
 
-const S = { step: 'size', size: 'large', colors: ['burgundy', 'babypink', 'red'], brush: 'red', paint: {}, wrap: 'blush', bow: 'burgundy', ex: {}, msg: '' };
+const S = { step: 'size', size: 'large', count: CUSTOM_MIN, colors: ['burgundy', 'babypink', 'red'], brush: 'red', paint: {}, wrap: 'blush', bow: 'burgundy', ex: {}, msg: '' };
 let orderKind = 'bouquet';
 const size = () => SIZES.find(s => s.id === S.size);
-const total = () => size().price + EXTRAS.reduce((t, e) => t + (S.ex[e[0]] ? e[2] : 0), 0);
+const roseCount = () => size().from ? S.count : size().n; // what she makes (the preview for big ones always shows 24)
+const basePrice = () => size().from ? S.count * PER_ROSE : size().price;
+const extrasPrice = () => EXTRAS.reduce((t, e) => t + (S.ex[e[0]] ? e[2] : 0), 0);
+const total = () => basePrice() + extrasPrice();
+const dollars = v => '$' + (Math.round(v * 100) / 100).toFixed(2).replace('.00', '');
 const src = n => `img/${n}.webp`;
 
 /* ---------- where each rose sits. Units are pixels of the wrap picture (1503 x 1868) ---------- */
@@ -88,33 +95,44 @@ function drawExtras(added) {
 const steps = $('.steps'), panel = $('#panel');
 steps.innerHTML = STEPS.map(([id, t, im]) => `<button type="button" class="step" role="tab" data-s="${id}"><i><img src="${src(im)}" alt=""></i>${t}</button>`).join('');
 const P = {
-  size: () => `<h3>How many roses?</h3><p class="hint">${size().from ? 'Over 20 roses starts at $100.' : 'That works out to $5 a rose.'}</p><div class="sizes" role="radiogroup" aria-label="Size">${SIZES.map(s => `<button type="button" class="size" role="radio" aria-checked="${s.id === S.size}" data-size="${s.id}"><b>${s.label ? '20<small>+</small>' : s.n}</b><span>${s.name}</span><span>${s.from ? 'from ' : ''}$${s.price}</span></button>`).join('')}</div>`,
-  roses: () => `<h3>Pick your colors</h3><p class="hint">Mix up to three. Tap any rose to paint it ${nm(COLORS, S.brush).toLowerCase()}.</p><div class="sw">${COLORS.map(([c, t], i) => `<button type="button" data-c="${c}" aria-pressed="${S.colors.includes(c)}"><i><img src="${src(`rose-${c}-${i % 4}`)}" alt=""></i>${t}</button>`).join('')}</div>`,
-  wrap: () => `<h3>Choose the wrap</h3><p class="hint">${S.wrap === 'special' ? 'Shown plain. We\'ll send photos of the prints.' : '<b>We do printed wraps too.</b> Just pick Special print.'}</p><div class="sw mid" role="radiogroup" aria-label="Wrap">${WRAPS.map(([c, t]) => `<button type="button" role="radio" data-w="${c}" aria-checked="${c === S.wrap}"><i><img src="${src(`wrap-${c}-thumb`)}" alt=""></i>${t}</button>`).join('')}</div><p class="more">Want another color? Just ask when you send your order.</p>`,
+  size: () => `<h3>How many roses?</h3><p class="hint">${size().from ? `20 or more roses, at $${PER_ROSE} a rose.` : `Every size works out to $${PER_ROSE} a rose.`}</p><div class="sizes" role="radiogroup" aria-label="Size">${SIZES.map(s => `<button type="button" class="size" role="radio" aria-checked="${s.id === S.size}" data-size="${s.id}"><b>${s.label ? '20<small>+</small>' : s.n}</b><span>${s.name}</span><span>${s.from ? 'from ' : ''}$${s.price}</span></button>`).join('')}</div>
+    ${size().from ? `<div class="count"><span>How many?</span><button type="button" data-cnt="-1" aria-label="${CUSTOM_STEP} fewer roses" ${S.count <= CUSTOM_MIN ? 'disabled' : ''}>&minus;</button><output aria-live="polite">${S.count} roses</output><button type="button" data-cnt="1" aria-label="${CUSTOM_STEP} more roses" ${S.count >= CUSTOM_MAX ? 'disabled' : ''}>+</button></div><p class="more">Need an exact number? Add it in the notes when you send your order.</p>` : ''}`,
+  roses: () => { const k = S.colors.length, old = nm(COLORS, S.colors[0]).toLowerCase();
+    return `<h3>Pick your colors</h3><p class="hint"><b>${k} of 3 colors.</b> ${k === 3 ? `A new pick swaps out ${old}.` : 'Mix up to three.'} Tap a picked one to take it out.</p><div class="sw">${COLORS.map(([c, t], i) => `<button type="button" data-c="${c}" aria-pressed="${S.colors.includes(c)}"><i><img src="${src(`rose-${c}-${i % 4}`)}" alt=""></i>${t}</button>`).join('')}</div>
+    ${k > 1 ? `<div class="bears brush"><span>Tap a rose in the picture to make it</span>${S.colors.map(c => `<button type="button" data-brush="${c}" aria-label="${nm(COLORS, c)}" aria-pressed="${c === S.brush}"><img src="${src(`rose-${c}-0`)}" alt=""></button>`).join('')}</div>` : ''}`; },
+  wrap: () => `<h3>Choose the wrap</h3><p class="hint">${S.wrap === 'special' ? 'Shown plain here. She\'ll send photos of the prints, like Coach.' : '<b>Printed wraps too, like Coach.</b> Pick Special print.'}</p><div class="sw mid" role="radiogroup" aria-label="Wrap">${WRAPS.map(([c, t]) => `<button type="button" role="radio" data-w="${c}" aria-checked="${c === S.wrap}"><i><img src="${src(`wrap-${c}-thumb`)}" alt=""></i>${t}</button>`).join('')}</div><p class="more">Want another color? Add it in the notes when you send your order.</p>`,
   bow: () => `<h3>Tie it with a bow</h3><p class="hint">Pick the ribbon color.</p><div class="sw mid" role="radiogroup" aria-label="Ribbon">${BOWS.map(([c, t]) => `<button type="button" role="radio" data-b="${c}" aria-checked="${c === S.bow}"><i><img src="${src('bow-' + c)}" alt=""></i>${t}</button>`).join('')}</div>`,
-  extras: () => `<h3>Add something extra</h3><p class="hint">Optional, and it shows up right away.</p><div class="ex">${EXTRAS.map(([id, t, p, im]) => `<label><i><img src="${src(im)}" alt=""></i><span>${t}</span><span>+$${p}</span><input type="checkbox" data-e="${id}" ${S.ex[id] ? 'checked' : ''}></label>${id === 'card' && S.ex.card ? `<input class="msg" id="msg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${S.msg.replace(/"/g, '&quot;')}">` : ''}`).join('')}</div><p class="more">Extra ribbon and special accents start at $3. Just ask.</p>`
+  extras: () => `<h3>Add something extra</h3><p class="hint">Optional, and it shows up right away.</p><div class="ex">${EXTRAS.map(([id, t, p, im]) => `<label><i><img src="${src(im)}" alt=""></i><span>${t}</span><span>+$${p}</span><input type="checkbox" data-e="${id}" ${S.ex[id] ? 'checked' : ''}></label>${id === 'card' && S.ex.card ? `<input class="msg" id="msg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${S.msg.replace(/"/g, '&quot;')}">` : ''}`).join('')}</div><p class="more">Extra ribbon and special accents start at $3. Add them in the notes when you send your order.</p>`
 };
+// the other rose colors (~700 KB) load only once someone opens Colors, not for every visitor
+let warm = false; function warmRoses() { if (warm) return; warm = true; COLORS.forEach(([c]) => { if (!S.colors.includes(c)) for (let v = 0; v < 4; v++) new Image().src = src(`rose-${c}-${v}`); }); }
 function paintPanel(focusSel) { panel.innerHTML = P[S.step](); $$('.step', steps).forEach(b => b.setAttribute('aria-selected', b.dataset.s === S.step)); if (focusSel) { const f = $(focusSel, panel); f && f.focus({ preventScroll: true }); } }
 let shown = total();
 function money() {
-  const t = total(), s = size(), f = s.from ? 'from ' : '';
-  $('#t-name').textContent = `${s.label || s.n} roses`; if (barKind === 'bouquet') $('#bar-name').textContent = `${s.label || s.n} roses`;
-  $('#t-dep').textContent = `50% deposit to start: $${(t / 2).toFixed(2).replace('.00', '')}`;
+  const t = total(), f = size().from ? 'from ' : '', name = `${roseCount()} roses`;
+  $('#t-name').textContent = name; if (barKind === 'bouquet') $('#bar-name').textContent = name;
+  $('#t-dep').textContent = `50% deposit to start: ${f}${dollars(t / 2)}`;
   const put = v => { const p = `${f}<i class="cur">$</i>${Math.round(v)}`; $('#t-price').innerHTML = p; if (barKind === 'bouquet') $('#bar-price').innerHTML = p; };
-  if (calm) put(t); else { const o = { v: shown }; gsap.to(o, { v: t, duration: .45, onUpdate: () => put(o.v), onComplete: () => put(t) }); } shown = t;
+  if (calm || !window.gsap) put(t); else { const o = { v: shown }; gsap.to(o, { v: t, duration: .45, onUpdate: () => put(o.v), onComplete: () => put(t) }); } shown = t;
 }
-steps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; S.step = b.dataset.s; paintPanel(); underTabs(steps); });
+steps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; S.step = b.dataset.s; if (S.step === 'roses') warmRoses(); paintPanel(); underTabs(steps); });
 panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.size) { S.size = d.size; S.paint = {}; drawRoses(true); drawExtras(); paintPanel(`[data-size="${d.size}"]`); money(); }
-  if (d.c) { const i = S.colors.indexOf(d.c); if (i >= 0 && S.colors.length > 1) S.colors.splice(i, 1); else if (i < 0) { if (S.colors.length === 3) S.colors.shift(); S.colors.push(d.c); }
-    S.brush = i >= 0 ? S.colors[S.colors.length - 1] : d.c; S.paint = {}; recolor(); if (i < 0 && SHB.burst) SHB.burst(d.c); paintPanel(`[data-c="${d.c}"]`); }
+  if (d.size) { const was = size().n; S.size = d.size; if (size().n !== was) { S.paint = {}; drawRoses(true); drawExtras(); } paintPanel(`[data-size="${d.size}"]`); money(); }
+  if (d.cnt) { S.count = Math.min(CUSTOM_MAX, Math.max(CUSTOM_MIN, S.count + d.cnt * CUSTOM_STEP)); paintPanel(`[data-cnt="${d.cnt}"]:not([disabled])`); money(); }
+  if (d.c) { const i = S.colors.indexOf(d.c);
+    if (i >= 0) { if (S.colors.length === 1) return; S.colors.splice(i, 1); } else { if (S.colors.length === 3) S.colors.shift(); S.colors.push(d.c); }
+    if (i < 0) S.brush = d.c; else if (!S.colors.includes(S.brush)) S.brush = S.colors[S.colors.length - 1];
+    // roses she painted by hand keep their color if it is still picked
+    Object.keys(S.paint).forEach(k => { if (!S.colors.includes(S.paint[k])) delete S.paint[k]; });
+    recolor(); if (i < 0 && SHB.burst) SHB.burst(d.c); paintPanel(`[data-c="${d.c}"]`); }
+  if (d.brush) { S.brush = d.brush; recolor(); paintPanel(`[data-brush="${d.brush}"]`); }
   if (d.w) { S.wrap = d.w; drawWrap(true); paintPanel(`[data-w="${d.w}"]`); }
   if (d.b) { S.bow = d.b; drawBow(true); paintPanel(`[data-b="${d.b}"]`); }
 });
 panel.addEventListener('change', e => { const id = e.target.dataset.e; if (!id) return; S.ex[id] = e.target.checked; drawExtras(e.target.checked && id); if (id === 'card') paintPanel(e.target.checked ? '#msg' : '[data-e=card]'); money(); });
-panel.addEventListener('input', e => { if (e.target.id !== 'msg') return; S.msg = e.target.value; const t = $('.card-t'); if (t) t.textContent = S.msg || 'Your message'; });
-roses.addEventListener('click', e => { const b = e.target.closest('.r'); if (!b) return; const i = +b.dataset.i; S.paint[i] = S.brush; recolor(i); if (S.step !== 'roses') { S.step = 'roses'; paintPanel(); } });
+panel.addEventListener('input', e => { if (e.target.id !== 'msg') return; S.msg = e.target.value; const t = $('.card-t', extras); if (t) t.textContent = S.msg || 'Your message'; });
+roses.addEventListener('click', e => { const b = e.target.closest('.r'); if (!b) return; const i = +b.dataset.i; S.paint[i] = S.brush; recolor(i); if (S.step !== 'roses') { S.step = 'roses'; warmRoses(); paintPanel(); } });
 
 /* ---------- basket builder. Units are pixels of the basket picture (1752 wide) on a 1752 x 1760 stage ---------- */
 // id, name, picture ratio w/h, height in the basket, 1 = tall things stand at the back
@@ -124,9 +142,9 @@ const ITEMS = [['roses', 'Ribbon roses', 1.323, 400, 0], ['bear', 'Teddy bear', 
 const SETS = [['For her', ['roses', 'bear', 'perfume', 'candle', 'lotion', 'hearts'], 'pink'], ['For him', ['bear', 'cologne', 'chips', 'tumbler', 'golds', 'balloon'], 'blue'], ['Sweet tooth', ['hearts', 'golds', 'gummies', 'chips', 'mug', 'bear'], 'brown'], ['Cozy', ['blanket', 'candle', 'mug', 'golds', 'bear', 'lotion'], 'cream']];
 const BEARS = [['cream', 'Cream'], ['pink', 'Pink'], ['blue', 'Blue'], ['brown', 'Brown']];
 const PAPERS = [['blush', 'Blush'], ['white', 'White'], ['red', 'Red'], ['burgundy', 'Burgundy'], ['babyblue', 'Baby blue'], ['black', 'Black']];
-const FIT = [5, 7, 10, 99], BSCALE = [.84, .9, .95, 1];
+const BSCALE = [.84, .9, .95, 1];
 const BSTEPS = [['size', 'Size', 'bk-blush-back'], ['fill', 'Fill it', 'i-candle'], ['paper', 'Paper', 'bk-red-back'], ['bow', 'Bow', 'bow-burgundy'], ['card', 'Card', 'card']];
-const B = { step: 'fill', size: 1, has: ['roses', 'bear', 'candle', 'hearts', 'tumbler'], bear: 'cream', paper: 'blush', bow: 'burgundy', msg: '', more: '' };
+const B = { step: 'fill', size: 1, has: ['roses', 'bear', 'candle', 'hearts', 'tumbler'], bear: 'cream', paper: 'blush', bow: 'burgundy', msg: '', more: '', want: null, note: null };
 const bstage = $('#bstage'), bitems = $('#bitems'), bsteps = $('#bsteps'), bpanel = $('#bpanel'), bcard = $('#bcard');
 const itemPic = id => src(id === 'bear' ? 'i-bear-' + B.bear : 'i-' + id), item = id => ITEMS.find(t => t[0] === id);
 const rimY = x => 1230 - 125 * Math.pow((x - 890) / 560, 2);
@@ -165,72 +183,119 @@ function drawBasket(added) {
 }
 bsteps.innerHTML = BSTEPS.map(([id, t, im]) => `<button type="button" class="step" role="tab" data-s="${id}"><i><img src="${src(im)}" alt=""></i>${t}</button>`).join('');
 const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-function fitNote() {
-  const n = B.has.length, up = BASKETS.findIndex((b, i) => n <= FIT[i]);
-  if (!n) return 'Tap anything to drop it in.';
-  if (up > B.size) return `${n} things picked. <button type="button" class="lnk" data-up="${up}">Go up to ${BASKETS[up][0]}, $${BASKETS[up][2]}</button>`;
-  return `<b>${n} ${n === 1 ? 'thing' : 'things'}</b> in your ${BASKETS[B.size][0].toLowerCase()} basket.`;
+const fitFor = n => Math.max(0, BASKETS.findIndex(b => n <= b.max));
+const items = n => `${n} ${n === 1 ? 'item' : 'items'}`;
+const list = ids => { const l = ids.map(id => item(id)[1].toLowerCase()); return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]; };
+const sizeBtn = (k, t) => `<button type="button" class="lnk" data-k="${k}">${t || `${BASKETS[k].name}, $${BASKETS[k].price}`}</button>`;
+// the live counter, plus what to do when it is full, too empty, or just changed
+function bhint() {
+  const n = B.has.length, b = BASKETS[B.size], nm1 = b.name.toLowerCase();
+  if (B.note) return `${B.note.text}${B.note.undo ? ' <button type="button" class="lnk" data-undo="1">Undo</button>' : ''}`;
+  if (B.want) return `<b>Your ${nm1} basket is full</b> (${n} of ${b.max}). Go up to ${sizeBtn(B.size + 1)} to add ${item(B.want)[1].toLowerCase()}, or tap one you picked to take it out.`;
+  if (!n) return `Tap anything to drop it in. A ${nm1} basket fits ${bLabel(b).toLowerCase()}.`;
+  const c = `<b class="cnt">${n} of ${b.max} items</b>`;
+  if (n < b.min) { const k = fitFor(n); return `${c} ${b.name} baskets are made for ${b.min} to ${b.max}. Add ${b.min - n} more, or switch to ${sizeBtn(k)}.`; }
+  return `${c} in your ${nm1} basket. ${n === b.max ? 'It\'s full.' : `Room for ${b.max - n} more.`}`;
 }
+const isSet = k => { const l = SETS[k][1]; return l.length === B.has.length && l.every(id => B.has.includes(id)); };
 const BP = {
-  size: () => `<h3>How big?</h3><p class="hint">Bigger baskets fit more inside.</p><div class="sizes" role="radiogroup" aria-label="Basket size">${BASKETS.map(([n, i, p], k) => `<button type="button" class="size b-size" role="radio" aria-checked="${k === B.size}" data-k="${k}"><b>${n}</b><span>${i}</span><span>$${p}</span></button>`).join('')}</div>`,
-  fill: () => `<h3>What goes inside?</h3><p class="hint">${fitNote()}</p><div class="chips" role="group" aria-label="Start with an idea">${SETS.map(([t], k) => `<button type="button" data-set="${k}">${t}</button>`).join('')}</div>
-    <div class="sw fill">${ITEMS.map(([id, t]) => `<button type="button" data-add="${id}" aria-pressed="${B.has.includes(id)}"><i><img src="${itemPic(id)}" alt=""></i>${t}</button>`).join('')}</div>
+  size: () => `<h3>How big?</h3><p class="hint" id="bhint">${bhint()}</p><div class="sizes" role="radiogroup" aria-label="Basket size">${BASKETS.map((b, k) => `<button type="button" class="size b-size" role="radio" aria-checked="${k === B.size}" data-k="${k}"><b>${b.name}</b><span>${bLabel(b)}</span><span>$${b.price}</span></button>`).join('')}</div><p class="more">Bigger baskets fit more inside. The price is for the basket, the paper, the bow and everything you pick.</p>`,
+  fill: () => `<h3>What goes inside?</h3><p class="hint" id="bhint">${bhint()}</p><div class="chips" role="group" aria-label="Start with an idea">${SETS.map(([t, l], k) => `<button type="button" data-set="${k}" aria-pressed="${isSet(k)}">${t}</button>`).join('')}</div>
+    <div class="sw fill${B.has.length >= BASKETS[B.size].max ? ' full' : ''}">${ITEMS.map(([id, t]) => `<button type="button" data-add="${id}" aria-pressed="${B.has.includes(id)}"><i><img src="${itemPic(id)}" alt=""></i>${t}</button>`).join('')}</div>
     ${B.has.includes('bear') ? `<div class="bears"><span>Bear color</span>${BEARS.map(([c, t]) => `<button type="button" data-bear="${c}" aria-label="${t} bear" aria-pressed="${c === B.bear}"><img src="${src('i-bear-' + c)}" alt=""></button>`).join('')}</div>` : ''}
     <input class="msg" id="bmore" maxlength="90" placeholder="Want something else? Type it here" aria-label="Something else you want inside" value="${esc(B.more)}">`,
   paper: () => `<h3>Pick the paper</h3><p class="hint">It lines the basket and folds over the edge.</p><div class="sw mid" role="radiogroup" aria-label="Paper">${PAPERS.map(([c, t]) => `<button type="button" role="radio" data-p="${c}" aria-checked="${c === B.paper}"><i><img src="${src(`bk-${c}-back`)}" alt=""></i>${t}</button>`).join('')}</div>`,
   bow: () => `<h3>Tie it with a bow</h3><p class="hint">It goes on top of the handle.</p><div class="sw mid" role="radiogroup" aria-label="Bow">${BOWS.map(([c, t]) => `<button type="button" role="radio" data-b="${c}" aria-checked="${c === B.bow}"><i><img src="${src('bow-' + c)}" alt=""></i>${t}</button>`).join('')}</div>`,
-  card: () => `<h3>Add a card</h3><p class="hint">Type it and it shows up on the basket.</p><input class="msg" id="bmsg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${esc(B.msg)}"><div class="chips wrap">${['Happy birthday', 'I love you', 'Thank you', 'Get well soon', 'Congratulations'].map(t => `<button type="button" data-say="${t}">${t}</button>`).join('')}</div>`
+  card: () => `<h3>Add a card</h3><p class="hint">Type it and it shows up on the basket. It's included.</p><input class="msg" id="bmsg" maxlength="44" placeholder="Write your message" aria-label="Card message" value="${esc(B.msg)}"><div class="chips wrap">${['Happy birthday', 'I love you', 'Thank you', 'Get well soon', 'Congratulations'].map(t => `<button type="button" data-say="${t}" aria-pressed="${B.msg === t}">${t}</button>`).join('')}</div>`
 };
 function paintB(focusSel) { const y = bpanel.scrollTop; bpanel.innerHTML = BP[B.step](); bpanel.scrollTop = y; $$('.step', bsteps).forEach(b => b.setAttribute('aria-selected', b.dataset.s === B.step)); if (focusSel) { const f = $(focusSel, bpanel); f && f.focus({ preventScroll: true }); } bmoney(); }
 let barKind = 'bouquet';
 function bmoney() {
-  const [n, , p] = BASKETS[B.size], html = `<i class="cur">$</i>${p}`; $('#bt-name').textContent = `${n} basket`; $('#bt-price').innerHTML = html; $('#bt-dep').textContent = `50% deposit to start: $${(p / 2).toFixed(2).replace('.00', '')}`;
-  if (barKind === 'basket') { $('#bar-name').textContent = `${n} basket`; $('#bar-price').innerHTML = html; }
+  const b = BASKETS[B.size], html = `<i class="cur">$</i>${b.price}`, name = `${b.name} basket, ${B.has.length} of ${b.max} items`;
+  $('#bt-name').textContent = name; $('#bt-price').innerHTML = html; $('#bt-dep').textContent = `50% deposit to start: ${dollars(b.price / 2)}`;
+  if (barKind === 'basket') { $('#bar-name').textContent = name; $('#bar-price').innerHTML = html; }
 }
-function toggle(id) { const i = B.has.indexOf(id); i < 0 ? B.has.push(id) : B.has.splice(i, 1); drawBasket(id); }
+// full basket: shake the counter, and on phones (where the panel top is scrolled away) show the same prompt above the order bar
+const toast = $('#btoast'); let toastT;
+function nudge() {
+  const c = $('#bhint', bpanel); if (c && !calm && window.gsap) gsap.fromTo(c, { x: -6 }, { x: 0, duration: .5, ease: 'elastic.out(1.2,.3)' });
+  const b = BASKETS[B.size], up = BASKETS[B.size + 1]; if (!up) return;
+  toast.innerHTML = `<span><b>${b.name} basket is full</b> (${b.max} of ${b.max}).</span><button type="button" data-k="${B.size + 1}">Go up to ${up.name}, $${up.price}</button>`;
+  toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => toast.hidden = true, 6000);
+}
+toast.addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (!k) return; toast.hidden = true; setSize(+k.dataset.k); paintB('[data-add]'); });
+// add or take out one item. A full basket never takes more: it asks to size up instead
+function toggle(id) {
+  const i = B.has.indexOf(id); B.note = null; toast.hidden = true;
+  if (i >= 0) { B.has.splice(i, 1); B.want = null; drawBasket(); return; }
+  if (B.has.length >= BASKETS[B.size].max) { B.want = id; return 'full'; }
+  B.want = null; B.has.push(id); drawBasket(id);
+}
+// change size. Going smaller than what is picked takes out the last things added, with an Undo
+function setSize(k) {
+  toast.hidden = true; if (k === B.size) return; const prev = { size: B.size, has: [...B.has] }, max = BASKETS[k].max; B.size = k; B.note = null;
+  if (B.want && B.has.length < max) { B.has.push(B.want); B.want = null; } else B.want = null;
+  if (B.has.length > max) { const out = B.has.splice(max); B.note = { text: `Took out ${list(out)} to fit a ${BASKETS[k].name.toLowerCase()} basket.`, undo: prev }; }
+  drawBasket(true);
+}
 // phone: after a tab tap, scroll so the preview is pinned and the first option sits right under the tabs
 function underTabs(t) { if (innerWidth > 780) return; const y = $('.panel', t.parentNode).getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(t).top) - t.offsetHeight; if (Math.abs(y - scrollY) > 4) scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); }
 bsteps.addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; B.step = b.dataset.s; paintB(); underTabs(bsteps); });
 bpanel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.k) { B.size = +d.k; drawBasket(); paintB(`[data-k="${d.k}"]`); }
-  if (d.up) { B.size = +d.up; drawBasket(); paintB('[data-add]'); }
-  if (d.add) { toggle(d.add); paintB(`[data-add="${d.add}"]`); }
-  if (d.set) { const s = SETS[d.set]; B.has = [...s[1]]; B.bear = s[2]; $$('.bi', bitems).forEach(x => x.remove()); drawBasket(true); paintB(`[data-set="${d.set}"]`); }
+  if (d.k) { setSize(+d.k); paintB(B.step === 'size' ? `[data-k="${d.k}"]` : '[data-add]'); }
+  if (d.undo && B.note && B.note.undo) { B.size = B.note.undo.size; B.has = B.note.undo.has; B.note = null; drawBasket(true); paintB(B.step === 'size' ? `[data-k="${B.size}"]` : '[data-add]'); }
+  if (d.add) { const r = toggle(d.add); paintB(`[data-add="${d.add}"]`); if (r === 'full') nudge(); }
+  if (d.set) { const s = SETS[d.set], k = fitFor(s[1].length); B.has = [...s[1]]; B.bear = s[2]; B.want = null; B.note = null;
+    if (k > B.size) { B.size = k; B.note = { text: `<b>${s[0]}</b> has ${items(s[1].length)}, so it moved up to a ${BASKETS[k].name.toLowerCase()} basket ($${BASKETS[k].price}).` }; }
+    $$('.bi', bitems).forEach(x => x.remove()); drawBasket(true); paintB(`[data-set="${d.set}"]`); }
   if (d.bear) { B.bear = d.bear; drawBasket(); paintB(`[data-bear="${d.bear}"]`); }
   if (d.p) { B.paper = d.p; drawBasket(); paintB(`[data-p="${d.p}"]`); }
   if (d.b) { B.bow = d.b; drawBasket(); if (!calm) gsap.fromTo('.b-bow', { scale: .6, rotation: -6 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2)' }); if (SHB.burstBasket) SHB.burstBasket(); paintB(`[data-b="${d.b}"]`); }
   if (d.say) { B.msg = d.say; drawBasket(); paintB(`[data-say="${d.say}"]`); }
 });
 bpanel.addEventListener('input', e => { if (e.target.id === 'bmsg') { B.msg = e.target.value; drawBasket(); } if (e.target.id === 'bmore') B.more = e.target.value; });
-bitems.addEventListener('click', e => { const b = e.target.closest('.bi'); if (!b) return; toggle(b.dataset.i); if (B.step === 'fill') paintB(); });
+bitems.addEventListener('click', e => { const b = e.target.closest('.bi'); if (!b) return; toggle(b.dataset.i); paintB(); });
 drawBasket(); paintB();
 
 /* ---------- order ---------- */
 const dlg = $('#dlg');
 function mix() { const c = {}; for (let i = 0; i < size().n; i++) { const k = colorAt(i); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]); }
 function lines() {
-  if (orderKind === 'basket') { const [n, i, p] = BASKETS[B.size], l = B.has.map(id => id === 'bear' ? `${B.bear} teddy bear` : item(id)[1].toLowerCase()), low = (t, k) => nm(t, k).toLowerCase();
-    return [[`${n} gift basket, ${i}`, '$' + p], ...(l.length ? [[`Inside: ${l.join(', ')}`, '']] : []), ...(B.more.trim() ? [[`Also: ${B.more.trim()}`, '']] : []), [`${nm(PAPERS, B.paper)} paper, ${low(BOWS, B.bow)} bow`, ''], ...(B.msg.trim() ? [[`Card: "${B.msg.trim()}"`, '']] : [])]; }
-  const s = size(), cols = s.from ? S.colors.map(c => nm(COLORS, c)).join(', ') : mix().map(([c, n]) => `${n} ${nm(COLORS, c).toLowerCase()}`).join(', ');
-  return [[`${s.name} bouquet, ${s.label || s.n} roses`, `${s.from ? 'from ' : ''}$${s.price}`], [`Colors: ${cols}`, ''], [S.wrap === 'special' ? `Special print wrap, ${nm(BOWS, S.bow).toLowerCase()} bow. Can you send me photos of the prints and the price?` : `${nm(WRAPS, S.wrap)} wrap, ${nm(BOWS, S.bow).toLowerCase()} bow`, ''],
-    ...EXTRAS.filter(e => S.ex[e[0]]).map(e => [e[1] + (e[0] === 'card' && S.msg ? `: "${S.msg}"` : ''), '+$' + e[2]])];
+  if (orderKind === 'basket') { const b = BASKETS[B.size], n = B.has.length, l = B.has.map(id => id === 'bear' ? `${B.bear} teddy bear` : item(id)[1].toLowerCase()), low = (t, k) => nm(t, k).toLowerCase();
+    return [[`${b.name} gift basket, ${bLabel(b).toLowerCase()}`, '$' + b.price], [n ? `Inside (${n}): ${l.join(', ')}` : 'Inside: nothing picked yet', ''], ...(B.more.trim() ? [[`Also: ${B.more.trim()}`, '']] : []), [`${nm(PAPERS, B.paper)} paper, ${low(BOWS, B.bow)} bow`, ''], ...(B.msg.trim() ? [[`Card: "${B.msg.trim()}"`, '']] : [])]; }
+  const s = size(), cols = s.from ? S.colors.map(c => nm(COLORS, c).toLowerCase()).join(', ') + ', mixed' : mix().map(([c, n]) => `${n} ${nm(COLORS, c).toLowerCase()}`).join(', ');
+  return [[`${s.name} bouquet, ${roseCount()} roses`, `${s.from ? 'from ' : ''}$${basePrice()}`], [`Colors: ${cols}`, ''], [S.wrap === 'special' ? `Special print wrap (like Coach), ${nm(BOWS, S.bow).toLowerCase()} bow. Please send me photos of the prints and the price.` : `${nm(WRAPS, S.wrap)} wrap, ${nm(BOWS, S.bow).toLowerCase()} bow`, ''],
+    ...EXTRAS.filter(e => S.ex[e[0]]).map(e => [e[1] + (e[0] === 'card' && S.msg.trim() ? `: "${S.msg.trim()}"` : ''), '+$' + e[2]])];
 }
-const sum = () => orderKind === 'basket' ? '$' + BASKETS[B.size][2] : `${size().from ? 'from ' : ''}$${total()}`;
-function text() { const n = $('#f-name').value.trim(), d = $('#f-date').value; return `Hi! I'd like to order:\n${lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`).join('\n')}\nTotal: ${sum()}${d ? `\nNeeded by: ${new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : ''}\nPickup or delivery: ${$('[name=get]:checked').value}${n ? `\nName: ${n}` : ''}`; }
+const amount = () => orderKind === 'basket' ? BASKETS[B.size].price : total(), from = () => orderKind !== 'basket' && size().from ? 'from ' : '';
+const sum = () => `${from()}$${amount()}`;
+function text() {
+  const n = $('#f-name').value.trim(), d = $('#f-date').value, x = $('#f-notes').value.trim();
+  const when = d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  return [`Hi! I'd like to order from your website:`, ...lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`),
+    `Total: ${sum()} (50% deposit: ${from()}${dollars(amount() / 2)})`, when && `Needed by: ${when}`, `Getting it: ${$('[name=get]:checked').value}`, n && `Name: ${n}`, x && `Notes: ${x}`].filter(Boolean).join('\n');
+}
 const mail = () => $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`;
 const NOTE = $('#dlg-note').textContent;
 function open(kind) {
   orderKind = kind; $('#dlg-list').innerHTML = ''; lines().forEach(l => { const li = document.createElement('li'); l.forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); $('#dlg-list').append(li); });
-  $('#dlg-total').innerHTML = sum().replace('$', '<i class="cur">$</i>'); $('#dlg-note').textContent = NOTE; const t = new Date(); $('#f-date').min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; mail(); dlg.showModal();
+  $('#dlg-total').innerHTML = sum().replace('$', '<i class="cur">$</i>'); $('#dlg-dep').textContent = `50% deposit to start: ${from()}${dollars(amount() / 2)}`;
+  $('#dlg-note').textContent = NOTE; $('#dlg-copy').hidden = true;
+  const t = new Date(); $('#f-date').min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; mail(); dlg.showModal();
 }
 $('#order').onclick = () => open('bouquet'); $('#bar-order').onclick = () => open(barKind); $('#order-basket').onclick = () => open('basket');
-$('#f-name').oninput = $('#f-date').oninput = mail; $$('[name=get]').forEach(r => r.onchange = mail);
-dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('#f-name').oninput = $('#f-date').oninput = $('#f-date').onchange = $('#f-notes').oninput = mail; $$('[name=get]').forEach(r => r.onchange = mail);
+$('#send-mail').addEventListener('click', mail);
+// close only on the dark backdrop (taps on the dialog's own padding used to close it) or the X; Enter in a field no longer closes it
+dlg.addEventListener('click', e => { if (e.target !== dlg) return; const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); });
+$('form', dlg).addEventListener('submit', e => e.preventDefault()); $('.x', dlg).onclick = () => dlg.close();
 $('#send-ig').onclick = () => {
   const t = text();
   const ok = () => $('#dlg-note').textContent = 'Copied. Paste it in her Instagram messages and hit send.';
-  const old = () => { const a = document.createElement('textarea'); a.value = t; dlg.append(a); a.select(); let y = false; try { y = document.execCommand('copy'); } catch { } a.remove(); y ? ok() : $('#dlg-note').textContent = 'Could not copy on this browser. Use the email link instead.'; };
+  // copy failed: show the text so they can copy it by hand
+  const manual = () => { const a = $('#dlg-copy'); a.value = t; a.hidden = false; a.focus(); a.select(); $('#dlg-note').textContent = 'Your browser blocked copying. Copy the text above, or use email instead.'; };
+  const old = () => { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0;font-size:16px'; dlg.append(a); a.select(); a.setSelectionRange(0, t.length); let y = false; try { y = document.execCommand('copy'); } catch (e) { } a.remove(); y ? ok() : manual(); };
   navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old();
 };
 
@@ -240,7 +305,7 @@ window.SHB = { colors: () => S.colors, basketColors: () => ({ red: ['red', 'burg
 /* ---------- first paint + motion ---------- */
 drawBreath(); drawWrap(); drawBow(); drawRoses(false); drawExtras(); paintPanel(); money();
 $('#t-price').innerHTML = $('#bar-price').innerHTML = `<i class="cur">$</i>${total()}`;
-COLORS.forEach(([c]) => { if (!S.colors.includes(c)) (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => { for (let v = 0; v < 4; v++) new Image().src = src(`rose-${c}-${v}`); }); });
+
 
 const small = innerWidth < 781;
 const spot = [[7, 20, 92, 0], [23, 9, 62, 3], [78, 12, 100, 4], [91, 34, 70, 1], [15, 52, 74, 6], [77, 50, 58, 7], [31, 78, 66, 9]], front = [[31, 88, 130, 2], [66, 78, 110, 10], [95, 8, 150, 11]];
