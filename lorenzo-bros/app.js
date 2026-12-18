@@ -155,7 +155,7 @@ function show(focus = true) {
   if (s === 'done') { const sub = `Free estimate request: ${SVC.filter(x => pick.has(x[0])).map(x => x[1]).join(', ')} (${AN.zip})`;
     const row = (k, v) => v ? `<li><span>${k}</span><b>${esc(v)}</b></li>` : '';
     html = `<h3 tabindex="-1">Check it, then send it</h3><p class="q-sub">Nothing is sent until you tap a button below.</p><ul class="sum">${row('Job', SVC.filter(x => pick.has(x[0])).map(x => x[1]).join(', '))}${pick.has('kitchen') ? row('Kitchen look', kitLook) : ''}${row('Size', AN.size)}${row('When', AN.when)}${row('Property', AN.own)}${row('ZIP', AN.zip + (near(AN.zip) ? '' : ' (outside usual area)'))}${row('Notes', AN.note)}${row('Name', AN.name)}${row('Phone', fmtPhone(AN.phone))}${row('Email', AN.email)}</ul>
-      <div class="q-foot"><a class="next" id="send-ig" href="https://ig.me/m/${IG}" target="_blank" rel="noopener">Send on Instagram</a><a class="next ghost" id="send-mail" href="mailto:${MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}">Send by email</a><p class="note" id="note" role="status">Instagram: we copy your request, you paste it in the chat.</p></div>`; }
+      <div class="q-foot q-static"><a class="next" id="send-ig" href="https://ig.me/m/${IG}" target="_blank" rel="noopener">Send on Instagram</a><a class="next ghost" id="send-mail" href="mailto:${MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}">Send by email</a><p class="note" id="note" role="status">Instagram: we copy your request, you paste it in the chat.</p></div>`; }
   qb.innerHTML = `<div class="q-in">${html}</div>`; qb.firstChild.style.display = 'contents'; qb.scrollTop = 0; zipNote(); if (focus) $('h3', qb).focus({ preventScroll: true });
 }
 const go = d => { if (d > 0 && !check()) return; step = Math.max(0, Math.min(STEPS.length - 1, step + d)); show(); };
@@ -182,7 +182,7 @@ function copyOld(t) { // older browsers and iPhones that refuse the clipboard AP
 qb.addEventListener('click', e => {
   if (e.target.closest('#send-mail')) { $('#note').innerHTML = `Your email app should open with everything filled in. Just press Send.<br>No email app? Write to <a href="mailto:${MAIL}">${MAIL}</a>`; return; }
   if (!e.target.closest('#send-ig')) return; const t = text();
-  const ok = () => { $('#note').textContent = 'Copied. In the Instagram chat, tap the message box, paste, and send.'; toast('Request copied. Paste it in the Instagram chat.'); };
+  const ok = () => { $('#note').textContent = 'Copied. In the Instagram chat, tap the message box, paste, and send.'; };
   const fail = () => { $('#note').innerHTML = 'Could not copy by itself. Press and hold the text below, copy it, and paste it in the Instagram chat.'; const old = $('.copybox', qb); if (old) old.remove(); const a = document.createElement('textarea'); a.className = 'copybox'; a.readOnly = true; a.value = t; a.rows = 8; $('#note').after(a); };
   if (copyOld(t)) ok(); else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fail); else fail();
 });
