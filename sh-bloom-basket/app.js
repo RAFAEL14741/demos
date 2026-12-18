@@ -276,7 +276,7 @@ function text() {
   return [`Hi! I'd like to order from your website:`, ...lines().map(l => `- ${l[0]}${/\$/.test(l[1]) ? ` (${l[1]})` : ''}`),
     `Total: ${sum()} (50% deposit: ${from()}${dollars(amount() / 2)})`, when && `Needed by: ${when}`, `Getting it: ${$('[name=get]:checked').value}`, n && `Name: ${n}`, x && `Notes: ${x}`].filter(Boolean).join('\n');
 }
-const mail = () => $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`;
+const mail = () => { $('#send-sms').href = `sms:+12678041344?&body=${encodeURIComponent(text())}`; $('#send-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent(orderKind === 'basket' ? 'Gift basket order' : 'Bouquet order')}&body=${encodeURIComponent(text())}`; };
 const NOTE = $('#dlg-note').textContent;
 function open(kind) {
   orderKind = kind; $('#dlg-list').innerHTML = ''; lines().forEach(l => { const li = document.createElement('li'); l.forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); $('#dlg-list').append(li); });
@@ -286,13 +286,13 @@ function open(kind) {
 }
 $('#order').onclick = () => open('bouquet'); $('#bar-order').onclick = () => open(barKind); $('#order-basket').onclick = () => open('basket');
 $('#f-name').oninput = $('#f-date').oninput = $('#f-date').onchange = $('#f-notes').oninput = mail; $$('[name=get]').forEach(r => r.onchange = mail);
-$('#send-mail').addEventListener('click', mail);
+$('#send-mail').addEventListener('click', mail); $('#send-sms').addEventListener('click', mail);
 // close only on the dark backdrop (taps on the dialog's own padding used to close it) or the X; Enter in a field no longer closes it
 dlg.addEventListener('click', e => { if (e.target !== dlg) return; const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); });
 $('form', dlg).addEventListener('submit', e => e.preventDefault()); $('.x', dlg).onclick = () => dlg.close();
 $('#send-ig').onclick = () => {
   const t = text();
-  const ok = () => $('#dlg-note').textContent = 'Copied. Paste it in her Instagram messages and hit send.';
+  const ok = () => $('#dlg-note').textContent = 'Copied! In her Instagram chat, tap the message box, tap Paste, then send.';
   // copy failed: show the text so they can copy it by hand
   const manual = () => { const a = $('#dlg-copy'); a.value = t; a.hidden = false; a.focus(); a.select(); $('#dlg-note').textContent = 'Your browser blocked copying. Copy the text above, or use email instead.'; };
   const old = () => { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0;font-size:16px'; dlg.append(a); a.select(); a.setSelectionRange(0, t.length); let y = false; try { y = document.execCommand('copy'); } catch (e) { } a.remove(); y ? ok() : manual(); };
