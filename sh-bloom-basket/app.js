@@ -333,4 +333,24 @@ if (!calm) {
 const inView = new Set(), io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id));
   if (inView.size) { barKind = inView.has('bgrid') ? 'basket' : 'bouquet'; barKind === 'basket' ? bmoney() : money(); } $('#bar').classList.toggle('on', inView.size > 0); }, { rootMargin: '-45% 0px -45% 0px' });
 $$('.build-grid').forEach(g => io.observe(g));
+
+/* ---------- "have a picture?" : skip the builder, send a reference photo ---------- */
+const idlg = $('#idea');
+function itext() {
+  const k = $('[name=ikind]:checked', idlg).value, n = $('#i-name').value.trim(), d = $('#i-date').value, bud = $('#i-budget').value.trim(), x = $('#i-notes').value.trim();
+  const when = d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  return [`Hi! I'd like a ${k} like the picture I'm sending.`, bud && `Budget: ${/^\d/.test(bud) ? '$' + bud : bud}`, when && `Needed by: ${when}`, n && `Name: ${n}`, x && `Notes: ${x}`].filter(Boolean).join('\n');
+}
+const ilinks = () => { const t = itext(); $('#i-sms').href = `sms:+12675368998?&body=${encodeURIComponent(t)}`; $('#i-mail').href = `mailto:${MAIL}?subject=${encodeURIComponent('Idea for a ' + $('[name=ikind]:checked', idlg).value)}&body=${encodeURIComponent(t + '\n\n(Picture attached)')}`; };
+$$('[data-idea]').forEach(b => b.onclick = () => { $(`[name=ikind][value="${b.dataset.idea === 'basket' ? 'gift basket' : 'bouquet'}"]`, idlg).checked = true; $('#i-note').textContent = "She'll reply with the price and when it can be ready."; $('#i-copy').hidden = true;
+  const t = new Date(); $('#i-date').min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; ilinks(); idlg.showModal(); });
+idlg.addEventListener('input', ilinks); idlg.addEventListener('change', ilinks); $('#i-sms').addEventListener('click', ilinks); $('#i-mail').addEventListener('click', ilinks);
+$('form', idlg).addEventListener('submit', e => e.preventDefault()); $('.x', idlg).onclick = () => idlg.close();
+idlg.addEventListener('click', e => { if (e.target !== idlg) return; const r = idlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) idlg.close(); });
+$('#i-ig').onclick = () => {
+  const t = itext(), ok = () => $('#i-note').textContent = 'Copied! In her Instagram chat: tap Paste, add your picture, then send.';
+  const manual = () => { const a = $('#i-copy'); a.value = t; a.hidden = false; a.focus(); a.select(); $('#i-note').textContent = 'Your browser blocked copying. Copy the text above, or text her instead.'; };
+  const old = () => { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0;font-size:16px'; idlg.append(a); a.select(); a.setSelectionRange(0, t.length); let y = false; try { y = document.execCommand('copy'); } catch (e) { } a.remove(); y ? ok() : manual(); };
+  navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, old) : old();
+};
 })();

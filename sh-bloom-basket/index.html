@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F3DFDB">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -49,7 +49,7 @@
 <section class="build" id="build" aria-labelledby="h-build">
   <div class="build-head">
     <h2 id="h-build">Build your bouquet</h2>
-    <p>Change anything and watch it come together.</p>
+    <p>Change anything and watch it come together.<button class="idea-link" type="button" data-idea="bouquet">Have a picture? Skip building &rarr;</button></p>
   </div>
   <div class="build-grid">
     <div class="steps" role="tablist" aria-label="Bouquet options"></div>
@@ -81,7 +81,7 @@
 <section class="build baskets" id="baskets" aria-labelledby="h-baskets">
   <div class="build-head">
     <h2 id="h-baskets">Build your gift basket</h2>
-    <p>Tap what they love and watch it fill up.</p>
+    <p>Tap what they love and watch it fill up.<button class="idea-link" type="button" data-idea="basket">Have a picture? Skip building &rarr;</button></p>
   </div>
   <div class="build-grid" id="bgrid">
     <div class="steps" id="bsteps" role="tablist" aria-label="Basket options"></div>
@@ -144,6 +144,27 @@
 <div class="btoast" id="btoast" role="status" hidden></div>
 <div class="bar" id="bar"><p><span id="bar-name"></span><b id="bar-price"></b></p><button class="btn" type="button" id="bar-order">Send my order</button></div>
 
+<dialog id="idea" aria-labelledby="idea-h">
+  <form>
+    <button class="x" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>
+    <h3 id="idea-h" tabindex="-1" autofocus>Send your idea</h3>
+    <p class="idea-sub">Saw one you love on Pinterest or TikTok? Send her the picture and she'll make it for you.</p>
+    <div class="fields">
+      <fieldset><legend>What is it?</legend><label><input type="radio" name="ikind" value="bouquet" checked><span>Bouquet</span></label><label><input type="radio" name="ikind" value="gift basket"><span>Gift basket</span></label></fieldset>
+      <label>Your name<input id="i-name" autocomplete="name"></label>
+      <label>Day you need it<input id="i-date" type="date"></label>
+      <label class="wide">Budget <small>(optional)</small><input id="i-budget" inputmode="decimal" placeholder="Like $60"></label>
+      <label class="wide">Anything to change? <small>(optional)</small><textarea id="i-notes" rows="2" maxlength="300" placeholder="Same as the picture but in pink..."></textarea></label>
+    </div>
+    <p class="idea-tip"><b>Don't forget the picture.</b> When the chat opens, tap the photo button, add your picture, then hit send.</p>
+    <a class="btn btn-full" id="i-sms" href="sms:+12675368998">Text her your idea</a>
+    <a class="btn btn-full btn-line" id="i-ig" href="https://ig.me/m/s.hbloomandbasketco" target="_blank" rel="noopener">Copy message, open Instagram</a>
+    <textarea id="i-copy" class="copy" readonly hidden aria-label="Your message"></textarea>
+    <a class="alt" id="i-mail" href="#">Email it instead</a>
+    <p class="dlg-note" id="i-note" role="status">She'll reply with the price and when it can be ready.</p>
+  </form>
+</dialog>
+
 <dialog id="dlg" aria-labelledby="dlg-h">
   <form>
     <button class="x" type="button" aria-label="Close">
@@ -169,7 +190,7 @@
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <script src="motion.js?v=6"></script>
 </body>
 </html>
